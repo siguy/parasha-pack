@@ -4,6 +4,30 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Vayechi Deck (2026-12-24)
+
+#### Added
+- **`decks/vayechi/`**: 10-card standard deck (Genesis 47:28-50:26, Kindness, power word b'racha), letter PDF and 16-page teacher guide. New characters: Yaakov, Yosef, Menashe, Efraim (waiting for review).
+- `src/generate_images.py`: refuses a prompt that still starts with `TODO`; a card with `style_plate: classroom` gets the modern-world rules.
+
+#### Fixed
+- The guide booklet had Bereshit wording built in (contents page, family letter, cover example). `guide.yaml` now has `script_example` and `family_letter.intro`, and a deck without extras gets a proper p.14.
+
+### One Deck Command, One Copy of Each Deck (2026-12-24)
+
+#### Added
+- **`src/deck.py new [id] | check <id> | export <id> [--format letter|5x7]`**: the one way to start, build and export a deck. `check` = assemble + validate; `export` = check + PNG fronts and backs + PDF. Tests: `tests/test_deck.py`.
+
+#### Changed
+- The Card Designer reads `decks/` and `decks/archive/` directly, so there is no sync step. Bereshit and Purim exports are pixel-identical to before (50 images compared).
+- Decks are reviewed in the Card Designer (`npm run dev`) or the PDF.
+- Docs rewritten to match and shortened; commands run from the repo root. The v2 card diagrams and field lists are gone from `agents/CARD_SPECS.md`. Also corrected: the home card is skipped by `generate_images.py`, validator errors stop the hub sync, and the Bereshit counts (13 cards, 19-page guide, 7-day extras).
+
+#### Removed
+- `sync-deck.sh`, `card-designer/content/`, `review-site/`, `decks/registry.json`, 6 unused npm packages.
+- v2 code: `src/generate_deck.py`, `src/workflows/`, `src/schema.py`, `src/migrate_v2_to_v3.py`, `src/archive/`, the `build_*_v2` prompt builders, `CHARACTER_DESIGNS`, `legacy_design`. To list characters: `ls characters`.
+- Unique files from the old copies were kept in `docs/notes/` and `decks/*/alternates/`. Closes todos 001 and 002.
+
 ### v3 Follow-ups
 
 #### Changed

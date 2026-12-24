@@ -39,7 +39,6 @@ Patterns and gotchas discovered during deck creation. Check this before starting
 - **Emoji in the power-word trio** — Emoji aren't licensed for print. Use a plain glyph (✓) or a word; it renders crisply in the back font.
 - **Generate concurrently, but in continuity order** — The 1K drafts for cards without `continuity_ref` and the 2K finals can run in parallel shells; only the card with `continuity_ref` must wait for the referenced final.
 - **Exports are big** — Letter and 5x7 PDFs with 2K art are ~57 MB each and the exported PNGs ~60 MB; commit the PDFs + raw art and regenerate the PNGs.
-- **`generate_images.py` would draw the home card** — It generates any card with an `image_prompt`, including home_1's "no art" note. Always pass `--card`, or skip home cards in the script.
 
 ### Prompt Detail Level
 - **Stage directions, not descriptions** — "He shakes his head NO" produces better results than "refusing to bow." Write prompts like a movie director, not a caption writer.
@@ -85,7 +84,7 @@ Patterns and gotchas discovered during deck creation. Check this before starting
 - **The rug/nook is their SPECIAL SPOT** — Describe specific colors and textures. A braided rug with red/blue/yellow rings, or big floor cushions in warm colors. It should feel familiar.
 
 ### Pipeline Cross-Reference (CRITICAL)
-- **Visual Director must read the story text (v2 `teacher_script`, v3 `back.say`)** — Story_4 was missing Haman because the Visual Director wrote "Esther approaches the king" without checking the teacher script, which describes the banquet reveal scene where Haman is present. Always cross-reference the Content Writer's narrative when composing scene prompts.
+- **Visual Director must read the story text (`back.say`)** — Story_4 was missing Haman because the Visual Director wrote "Esther approaches the king" without checking the teacher script, which describes the banquet reveal scene where Haman is present. Always cross-reference the Content Writer's narrative when composing scene prompts.
 - **characters_in_scene must match the prompt** — If the prompt mentions King Achashverosh placing a crown, his identity ref must be loaded. Story_1 had the king in the prompt but only `["esther"]` in characters_in_scene, so the model invented a generic king.
 - **characters_in_scene includes thought bubble characters** — If a character appears inside a thought bubble, dream sequence, or any secondary visual element, they MUST be in `characters_in_scene`. Story_3 had Mordechai in Haman's thought bubble but only `["haman"]` in the list — the model invented a generic figure for the thought bubble.
 - **Every boy in Modern World cards needs a kippah** — MODERN_WORLD_STYLE says "Boys: kippot" but this is a general instruction. Scene prompts must explicitly specify "wearing a kippah" for each boy described, or the model may skip some.
@@ -103,26 +102,16 @@ Patterns and gotchas discovered during deck creation. Check this before starting
 - **Pose can affect consistency** — Unusual poses (sitting vs standing) may cause appearance drift
 
 ### Export Pipeline
-- **sync-deck.sh must run before export** — Copies deck.json, raw/ images, and references/ to `card-designer/content/`. Without this, exports use stale images.
-- **(v3) Overflow must fail loudly** — v2 backs used `overflow: hidden`, so long text was silently cut off (spotlight_3, connection_1). The v3 export guard measures every back and fails with card/side/px instead.
-- **(v3) No `-webkit-text-stroke` on titles** — it draws the font's internal contour lines inside the letters. Use a crisp offset `text-shadow` (blurred shadows print as black boxes in macOS Preview).
-- **(v3) Compress PDFs** — 2K art embedded as PNG made 57 MB PDFs; JPEG re-encoding at the same pixel size gives ~6 MB (`scripts/compress_pdf.py`, run by the export).
-
-The bullets below marked v2 describe the old per-type React components (FitText, 500x700 fronts). Those were
-removed in v3 (one `CardFront`/`CardBack`, sizes in `cqw`); keep them as history.
-- **(v2 PNG export) Front/back viewport mismatch by design** — Fronts render at 500x700 CSS @ 3x device scale (matches design editor). Backs render at 1500x2100 CSS @ 1x (print-calibrated fonts). Don't unify them — they were designed at different resolutions.
-- **(v2) All card types use FitText for titles** — Including Story cards. No hardcoded pixel font sizes for titles. Keywords/emotion badges use fixed Tailwind classes (`text-3xl` / `text-sm`).
+- **Overflow must fail loudly** — the old backs used `overflow: hidden`, so long text was silently cut off (spotlight_3, connection_1). The export guard measures every back and fails with card/side/px instead.
+- **No `-webkit-text-stroke` on titles** — it draws the font's internal contour lines inside the letters. Use a crisp offset `text-shadow` (blurred shadows print as black boxes in macOS Preview).
+- **Compress PDFs** — 2K art embedded as PNG made 57 MB PDFs; JPEG re-encoding at the same pixel size gives ~6 MB (`scripts/compress_pdf.py`, run by the export).
 - **Clear `.next` cache after component changes** — `rm -rf card-designer/.next` before re-exporting, or the old compiled components may be served.
-- **Hebrew nikud needs lineHeight ≥ 1.3** (still true in v3) — Nikud marks sit below the baseline. `lineHeight: 1.1` clips them; `1.3` gives enough room. Also use `overflow: visible` on the FitText container, never `hidden`.
-- **English subtitle gap mt-2 minimum** — `mt-1` (4px) crowds nikud from below. Use `mt-2` (8px) on all English text that appears directly below Hebrew FitText titles.
-- **Anchor card letter-spacing for nikud dots** — Hebrew characters with internal dots (shuruq/vav, dagesh) get covered by adjacent letters when displayed large with heavy stroke/shadow effects. Use `letterSpacing: 0.2em` on AnchorCard to give each letter breathing room. Other card types at smaller sizes don't need this.
-- **(v2) FitText accounts for CSS letter-spacing** — Canvas API measurement ignores CSS `letter-spacing` by default. FitText now reads `style.letterSpacing` (em and px units) and adds it to the Canvas measurement. Without this, text with letter-spacing overflows its container.
-- **(v2) FitText minSize is a soft floor** — The `minSize` prop is a preference, not a hard clamp. Text can shrink below minSize (absolute floor: 12px) to avoid overflow. Long Hebrew titles with nikud need room to breathe.
-- **(v2) Title gradient: h-44 from-black/50** — All card types use the same gradient spec at the top of the card for title readability. Standardized to `h-44 bg-gradient-to-b from-black/50 to-transparent`. Don't vary per card type — consistency makes the deck feel unified.
+- **Hebrew nikud needs lineHeight ≥ 1.3** — Nikud marks sit below the baseline. `lineHeight: 1.1` clips them.
+- **Large Hebrew needs letter-spacing** — With heavy shadow effects, neighboring letters cover internal dots (shuruk, dagesh).
 - **Hide Next.js dev overlay in exports** — Playwright screenshots capture the dev error overlay ("1 issue" badge). The export script injects CSS to hide `nextjs-portal, [data-nextjs-toast], [data-nextjs-dialog-overlay]` before screenshotting.
 
 ### Variant Exploration
-- **`--variants N` for comparison** — `python generate_images.py --card story_1 --variants 3` generates `story_1_v1.png`, `story_1_v2.png`, `story_1_v3.png`. Compare in Finder, pick the winner.
+- **`--variants N` for comparison** — `python3 src/generate_images.py decks/{id}/deck.json --card story_1 --variants 3` generates `story_1_v1.png`, `story_1_v2.png`, `story_1_v3.png`. Compare in Finder, pick the winner.
 - **Selection is manual** — Rename winner to `story_1.png`, delete variant files. No CLI command needed — `cp` and `rm` already exist.
 - **Works with `--card` for targeted exploration** — Generate variants of one problem card without re-running the whole deck.
 - **Git over backups** — Commit before regenerating. The `--backup` flag was removed because git provides better version history.

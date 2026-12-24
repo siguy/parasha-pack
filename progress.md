@@ -2,11 +2,11 @@
 
 **Read this first after a /clear.** Then read `tasks/todo.md` (checklist) and `docs/plans/2026-10-02-feat-deck-v3-improvements-plan.md` (full plan). Corrections Simon has made are in `tasks/lessons.md`. Every judgment call made overnight on Simon's behalf is logged in `docs/overnight/decisions.md`. Open follow-ups are in `todos/` (on the top branch).
 
-_Last updated: 2026-10-06 (afternoon)_
+_Last updated: 2026-12-24_
 
-**Latest:** Bereshit is now 13 cards (one per day; #17). The hub is merged and live at simonbrief.com, with a Teacher materials section. The teacher link was emailed to adinabeth@gmail.com (cc Simon) on 2026-10-06. The parasha-pack PRs are still unmerged.
+**Latest (Phase 12):** branch `claude/project-review-parasha-deck-deca89` holds the whole v3 stack, the cleanup (`src/deck.py`, one copy of each deck, v2 code removed) and the new **Vayechi** deck. It is one PR that replaces #3–#15 and #17; close those after it merges. Waiting on Simon: merge, art + Hebrew review of Vayechi, test print, hub publish. Everything below is history from October.
 
-## Status: all planned phases built, as 13 stacked PRs, none merged
+## October status: all planned phases built, as 13 stacked PRs, none merged
 
 **Spend:** about $11.45 of the $15 cap (Nano Banana 2); Phase 10 day art was $1.75.
 | Item | Cost |

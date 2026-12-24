@@ -48,7 +48,7 @@ cards:
    composition, no "no text" — all of that is injected. 5–7 visual elements at most.
 2. **Characters only via library keys** in `characters_in_scene` (max **4**). List everyone drawn, including
    thought bubbles. A character not in `characters/` must go to `new_characters` and get an identity sheet
-   first (2 versions, ★ pick: `cd src && python3 generate_references.py --character {key} --versions 2`, then
+   first (2 versions, ★ pick: `python3 src/generate_references.py --character {key} --versions 2`, then
    `--accept vN`).
 3. **Refs loaded → no appearance blocks.** Locked anchors from `character.yaml` are added automatically.
    Write pose, action and emotion; at most a 2–3 word reminder ("Adam, oatmeal tunic, kneeling…").
@@ -90,15 +90,14 @@ cards:
 ## Draft → final (generation, after this step)
 
 ```bash
-python3 src/assemble_deck.py decks/{id}                       # deck.json now has the prompts
-cd src
-python3 generate_images.py ../decks/{id}/deck.json --card story_1 --draft     # 2 drafts at 1K
+python3 src/deck.py check {id}                       # deck.json now has the prompts
+python3 src/generate_images.py decks/{id}/deck.json --card story_1 --draft     # 2 drafts at 1K
 # Image QA (05b) scores the drafts and picks one
-python3 generate_images.py ../decks/{id}/deck.json --final --from-draft ../decks/{id}/raw/drafts/story_1_d2.png
+python3 src/generate_images.py decks/{id}/deck.json --final --from-draft decks/{id}/raw/drafts/story_1_d2.png
 ```
 
 To fix one detail of a finished image without redrawing it, edit it:
-`python3 generate_images.py ../decks/{id}/deck.json --card story_1 --edit-from ../decks/{id}/raw/story_1.png`
+`python3 src/generate_images.py decks/{id}/deck.json --card story_1 --edit-from decks/{id}/raw/story_1.png`
 (the card's `image_prompt` must then say only what to change; 2K; no style plates). Bereshit Day 1 used it
 to remove a ground strip.
 

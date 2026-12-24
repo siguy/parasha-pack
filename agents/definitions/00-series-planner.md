@@ -11,12 +11,13 @@ which middah (value), which power word, which characters, what needs careful han
 - `series.yaml` (the year plan: all 66 decks)
 - `docs/policies/values-spine.md` (the 15 middot, kid phrases, one fixed gesture each)
 - `docs/policies/hard-text-policy.md` (the sensitivity list)
-- `characters/` (who already has a design) — `cd src && python3 -m workflows list characters`
+- `characters/` (who already has a design) — `ls characters`
 
 ## Output
 
 1. The deck's entry in `series.yaml`, updated (status `in_progress`, nothing left `TBD`).
-2. `decks/{id}/pipeline/00-series.yaml` — schema `schemas/pipeline/00-series.schema.json`:
+2. `decks/{id}/pipeline/00-series.yaml` (`python3 src/deck.py new {id}` starts it from `series.yaml`; replace
+   every `TBD`) — schema `schemas/pipeline/00-series.schema.json`:
 
 ```yaml
 agent: 00-series-planner
@@ -52,7 +53,7 @@ notes: ""
    `character.yaml` + identity sheet, with a ★ pick, before any card image).
 5. **Sensitivities:** every passage in this parasha that is on the hard-text policy list, with the default
    handling (card / reframe / guide only / skip). The Sensitivity Reviewer (02b) makes the final call.
-6. Run `cd src && python3 series.py` after editing `series.yaml`; it must print no problems.
+6. Run `python3 src/series.py` after editing `series.yaml`; it must print no problems.
 7. **Sequence decks.** When the text itself is a numbered list that children should meet item by item,
    set `deck_pattern: sequence` and `story_cards: N` (3–10) in `series.yaml` and copy them here. The deck
    then has one story card per item: 6 + N cards (9 + N on a holiday). Examples: Bereshit (the 7 days of

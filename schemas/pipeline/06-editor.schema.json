@@ -16,7 +16,7 @@
       "additionalProperties": false,
       "required": ["ran", "passed"],
       "properties": {
-        "ran": { "type": "boolean", "description": "false only when src/validate_deck.py does not exist yet" },
+        "ran": { "type": "boolean", "description": "false if src/validate_deck.py was not run" },
         "command": { "type": "string" },
         "passed": { "type": ["boolean", "null"] },
         "summary": { "type": "string" }
@@ -54,6 +54,6 @@
         }
       }
     },
-    "feedback_json": { "type": "string", "description": "Path of the feedback.json draft written for the review site" }
+    "feedback_json": { "type": "string", "description": "Path of the feedback.json draft written for Simon's review" }
   }
 }

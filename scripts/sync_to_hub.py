@@ -30,12 +30,12 @@ Usage (from the repo root):
 Every deck is checked with src/validate_deck.py first. If the validator reports
 errors, the sync stops (exit code 1) before anything is written to the hub.
 --allow-invalid publishes anyway (with a warning). Terumah needs it for now: it is
-a v2 deck migrated to v3 and still fails the v3 checks (see todos/).
+an old deck converted to v3 and still fails the v3 checks (see todos/).
 
 The classroom pilot forms (docs/pilot/) are not per-deck, so they are not published.
 
 Missing images or a missing PDF are logged as warnings; the sync carries on.
-Run the Card Designer export first:  cd card-designer && npm run export <id> -- --backs --pdf
+Run the export first:  python3 src/deck.py export <id>
 """
 
 import argparse

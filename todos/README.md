@@ -3,7 +3,7 @@
 Known problems that were found but not fixed yet. One markdown file per problem, so
 nothing gets lost when a chat session ends.
 
-**File name:** `NNN-<status>-<priority>-<slug>.md`, e.g. `001-pending-p2-v3-deck-skeleton.md`.
+**File name:** `NNN-<status>-<priority>-<slug>.md`, e.g. `003-pending-p2-terumah-v3-rewrite.md`.
 `NNN` is the next free number; it never changes. When the status changes, rename the file
 and update the frontmatter to match.
 

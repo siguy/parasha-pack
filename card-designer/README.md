@@ -11,28 +11,23 @@ npm ci                      # first time only
 npm run dev                 # http://localhost:3000
 ```
 
-From the repo root, copy a deck in first:
+It reads decks straight from `../decks/` and `../decks/archive/`; there is nothing to copy. Open:
 
-```bash
-./sync-deck.sh bereshit     # decks/bereshit -> card-designer/content/bereshit
-```
-
-Then open:
-
-- `/` — list of decks in `content/`
+- `/` — list of every v3 deck
 - `/bereshit` — every card, front and back, on letter paper
 - `/bereshit?format=5x7` — the same cards on the 5x7 vendor sheet (with bleed)
 - `/print/bereshit?format=letter` — one sheet per page (what the export uses)
 
-Only **v3** decks load. Convert an old deck with `python src/migrate_v2_to_v3.py decks/<id>/deck.json`.
+Only **v3** decks load.
 
 ## Exporting
 
+From the repo root, `python3 src/deck.py export bereshit [--format 5x7]` rebuilds deck.json, validates it and
+writes everything. To call the exporter alone:
+
 ```bash
-npm run export bereshit                          # PNG fronts, letter
-npm run export bereshit -- --backs --pdf         # PNG fronts + backs, and the duplex PDF
-npm run export bereshit -- --format 5x7 --pdf    # 5x7 vendor PDF (+ PNG fronts)
-npm run export bereshit -- --backs-only
+npm run export bereshit -- --backs --pdf         # PNG fronts + backs, and the duplex PDF (what deck.py runs)
+npm run export bereshit -- --backs-only          # no flags = fronts only; add --format 5x7 for the vendor size
 ```
 
 | Output | Where |
@@ -72,7 +67,7 @@ app/
   [deckId]/page.tsx      viewer (fronts + backs side by side, ?format=)
   print/[deckId]/page.tsx  one sheet per page; used for PDF and PNG export
   cards.css              all card styles (ported from docs/mockups/bereshit-v3.html)
-  api/images/route.ts    serves art from content/<deck>/raw/
+  api/images/route.ts    serves art from the deck's folder
 components/cards/
   CardFactory.tsx        picks front or back and puts it on a sheet
   CardFrame.tsx          the sheet of paper (letter margin or 5x7 bleed)
@@ -80,7 +75,7 @@ components/cards/
   CardBack.tsx           header, goal, SAY / ASK / Hebrew / extras, footer, for all 7 types
   icons.tsx              SVG type icons and feeling faces (no emoji)
 lib/
-  api.ts                 loads v3 decks, marks which cards have art
+  api.ts                 finds and loads v3 decks, marks which cards have art
   cardTypes.ts           per-type label, color, and back sections
   markup.ts              parses **bold**, [cue] and newlines in `say`
   formats.ts             reads print_formats.json

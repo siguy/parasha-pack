@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 priority: p2
 tags: [code, pipeline, v3, legacy]
 ---
@@ -27,3 +27,9 @@ then tell the user to fill them via the agents and run `assemble_deck.py`. Retir
 - `python -m workflows deck demo --output <tmp>` writes a pipeline folder, not a v2 deck.json.
 - A test checks every written YAML passes its `schemas/pipeline/*.schema.json`.
 - No command in the repo writes a 13-card v2 template.
+
+## Resolution (2026-12-24)
+`python3 src/deck.py new [id]` starts `decks/<id>/pipeline/` with `00-series.yaml` filled from
+`series.yaml`; the agents write the rest. `generate_deck.py` and `src/workflows/` were deleted, so no
+command writes a v2 template. Tests: `tests/test_deck.py`. (Differs from the proposal: later steps are
+not pre-created as empty files, because `check` names the next one to write.)

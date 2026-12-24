@@ -27,19 +27,20 @@ Quick navigation for the Parasha Pack agent pipeline (v3).
 | 05 | Visual Director | Palette + scene-only prompts | [05-visual-director.md](definitions/05-visual-director.md) |
 | 05b | Image QA ★ | Rubric scores + draft picks (flag-only) | [05b-image-qa.md](definitions/05b-image-qa.md) |
 | 06 | Editor | Scored deck review, routes issues | [06-editor.md](definitions/06-editor.md) |
-| — | Card Designer (tool) | Sync, export, hub sync | [tools/card-designer.md](tools/card-designer.md) |
+| — | Card Designer (tool) | Export, hub sync | [tools/card-designer.md](tools/card-designer.md) |
 
 ## Workflow overview
 
 ```
-00 → 01 → 02 → 02b ★ → 03 → assemble + validate → 05 → assemble → drafts → 05b ★ → finals
-   → assemble → 06 → sync → export (letter PDF) → hub sync ★ test print
+deck.py new → 00 → 01 → 02 → 02b ★ → 03 → deck.py check → 05 → check → drafts → 05b ★ → finals
+   → check → 06 → deck.py export (letter PDF) → hub sync ★ test print
 ```
 
 ## Key concepts
 
 - **One YAML per agent** in `decks/{id}/pipeline/`, each with a schema in `schemas/pipeline/`.
-- **`src/assemble_deck.py`** merges them into `deck.json` (no hand merging) and runs the validator.
+- **`src/deck.py`** is the one command: `new` starts a deck, `check` merges the YAML into `deck.json` and
+  validates it, `export` makes the PNGs and PDF.
 - **Rubrics** (`rubrics/image_qa.yaml`, `rubrics/editor.yaml`) make "is it good enough?" a number.
 - **Character consistency:** one identity sheet per character in `characters/{key}/`, passed with every card.
 - **Villains** are misguided, not scary. **Hashem** is only ever light.

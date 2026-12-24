@@ -7,8 +7,7 @@ Each subdirectory contains a complete card deck for one Torah portion (parasha) 
 ```
 decks/
 ├── CLAUDE.md           # This file
-├── registry.json       # Deck list for review-site (hand-maintained)
-├── bereshit/           # Active deck: the v3 reference example (standard, 10 cards)
+├── bereshit/           # The v3 reference example (sequence deck, 13 cards)
 │   ├── deck.json       # All card data (assembled from pipeline/; never hand-edit)
 │   ├── feedback.json   # Review comments (drafted by the Editor)
 │   ├── pipeline/       # One YAML per agent: 00-series … 06-editor
@@ -25,49 +24,27 @@ decks/
 │   └── extras/         # Extras PDFs, art/, items/, previews/
 ├── purim/              # v3 holiday deck (12 cards); same layout, no extras/guide yet
 │   └── references/     # Legacy per-deck refs (manifest.json, style_hero.png); characters now in characters/
-└── archive/            # beshalach, mishpatim, terumah, tetzaveh, yitro (older formats)
+└── archive/            # beshalach, mishpatim, terumah, tetzaveh, yitro (older formats; Terumah is v3)
 ```
 
 ## Image Flow
 
-1. **AI generates to `raw/`** — Scene-only images, no text baked in
-2. **`build_generation_prompt()`** — Layers style, safety, composition, and rules at generation time
-3. **Card Designer renders** — React components add text overlay
-4. **Export to `images/`, `backs/` and `print/`** — PNGs for the web, PDFs for printing
-
-```bash
-# Generate raw images (system layers added automatically)
-cd src && python generate_images.py ../decks/purim/deck.json
-
-# Sync deck data + raw images to Card Designer
-./sync-deck.sh purim
-
-# Export with Card Designer (PNGs + duplex PDF, letter by default)
-cd card-designer && npm run export purim -- --backs --pdf
-cd card-designer && npm run export purim -- --format 5x7 --backs --pdf
-```
+1. **AI generates to `raw/`**: scene-only images, no text baked in. `build_generation_prompt()` adds style,
+   safety, composition and rules at generation time.
+2. **`python3 src/deck.py export {id}`**: the Card Designer reads this folder directly, adds the text, and writes
+   `images/`, `backs/` (PNG) and `print/` (PDF).
 
 ## Creating a New Deck
 
-New decks are built by the v3 agent pipeline: each agent writes `decks/{id}/pipeline/<step>.yaml`
-and `assemble_deck.py` merges them into deck.json (then runs the validator).
-
-```bash
-python3 src/assemble_deck.py decks/{id}            # write deck.json
-python3 src/assemble_deck.py decks/{id} --dry-run  # check only
-```
-
-Steps, owners and commands: `agents/AGENT_PIPELINE.md`. Worked example: `decks/bereshit/pipeline/`.
-
-> `src/generate_deck.py` and `python -m workflows deck` are **legacy**: they still write a v2 template
-> (13 cards for a holiday). Don't use them for new decks.
+`python3 src/deck.py new [id]` starts the folder, `check <id>` merges `pipeline/*.yaml` into deck.json and
+validates it, `export <id>` prints it. Steps, owners and commands: `agents/AGENT_PIPELINE.md`. Worked example:
+`decks/bereshit/pipeline/`.
 
 ## deck.json Structure (v3)
 
 The full rules live in [`schemas/deck.v3.schema.json`](../schemas/deck.v3.schema.json).
-`decks/bereshit/deck.json` is the reference example. Older v2 decks are converted with
-`python src/migrate_v2_to_v3.py decks/<id>/deck.json` (a mechanical move of fields; it lists
-everything it could not map). The Card Designer only reads v3.
+`decks/bereshit/deck.json` is the reference example. The Card Designer only reads v3; older decks have to be
+rebuilt through the pipeline.
 
 ```json
 {
@@ -99,23 +76,25 @@ Every card has the same shape. Card types: `anchor`, `spotlight`, `story`, `conn
 {
   "card_id": "story_1",
   "card_type": "story",
-  "title_en": "Light, Sky & Land",
-  "title_he": "אוֹר, שָׁמַיִם וַאֲדָמָה",
+  "title_en": "Day 1: Light",
+  "title_he": "יוֹם אֶחָד",
   "characters_in_scene": [],
   "image_prompt": "Scene only: no style, text or layout rules",
   "image_path": "raw/story_1.png",
   "sequence_number": 1,
-  "hebrew_keyword": { "word": "אוֹר", "translit": "or", "meaning": "light" },
+  "text_ref": "Genesis 1:3-5",
+  "key_hebrew": "יְהִי אוֹר",
+  "exclude": ["sun disc, moon or stars", "animals or people"],
+  "hebrew_keyword": { "word": "אוֹר", "translit": "OR", "meaning": "light" },
   "back": {
-    "objective": "Days 1–3: light, sky, land and plants",
-    "title_he": "יָמִים א׳–ג׳",
-    "say": "**Day 1: light!** [Open hands wide]\n**And Hashem saw it was… TOV!** [Thumbs up!]",
-    "ask": [ { "text": "What did Hashem make first?", "type": "recall" },
-             { "text": "Show me how a tree grows!", "type": "nonverbal" } ],
+    "objective": "Day 1: Hashem made light",
+    "say": "**Hashem said, \"Let there be light!\"** [Fists, then open wide]\n**And Hashem saw it was… TOV!** [Thumbs up!]",
+    "ask": [ { "text": "What did Hashem make on Day 1?", "type": "recall" },
+             { "text": "Show me light with your hands!", "type": "nonverbal" } ],
     "hebrew": { "word": "אוֹר", "translit": "OR", "meaning": "light", "gesture": "fists, then open wide" },
-    "minutes": 5,
+    "minutes": 3,
     "core": true,
-    "transition": "But the sky was still empty…",
+    "transition": "But where would the sky go?",
     "guide_ref": { "page": 6 }
   },
   "guide": {
@@ -149,11 +128,11 @@ Type-specific extras inside `back`:
 - **story:** `sequence_number` (card level, required) and `hebrew_keyword` (card level, front badge)
 - **home:** the back is different: `objective`, `shabbat_question {en, he}`, `hebrew`, `try_at_home [{text, tag: "shabbat-friendly" | "before-shabbat"}]`, `transition`. No art needed: if `raw/home_1.png` is missing the Card Designer draws its own front.
 
-**`guide`** is never printed on the card; it feeds the teacher guide booklet (Phase 8).
+**`guide`** is never printed on the card; it feeds the teacher guide booklet.
 
 Word budgets are not enforced by the JSON schema; the validator checks them.
-Bereshit and Purim (rebuilt on the v3 pipeline) pass with 0 errors. The migrated archive deck
-Terumah is still over budget, so it fails validation until rewritten.
+Bereshit and Purim pass with 0 errors. The archived Terumah deck was converted from v2, is over budget and
+fails until it is rewritten (`todos/003`).
 
 Optional fields used by the image pipeline: deck `story_world_setting` (`outdoor`|`indoor`),
 card `style_plate` (`landscape`|`interior`|`object`|`classroom`) and card `continuity_ref`
@@ -161,12 +140,9 @@ card `style_plate` (`landscape`|`interior`|`object`|`classroom`) and card `conti
 
 ## Validating a Deck
 
-```bash
-python3 src/validate_deck.py decks/bereshit/deck.json   # from the repo root
-```
-
-Errors must be fixed before export; warnings are worth a look. See `src/CLAUDE.md` for the full
-list of checks. Bereshit and Purim pass with 0 errors and 0 warnings.
+`python3 src/deck.py check {id}` validates after merging. To validate a deck.json without merging:
+`python3 src/validate_deck.py decks/{id}/deck.json`. Errors must be fixed before export; warnings are worth
+a look. List of checks: `src/CLAUDE.md`.
 
 ## Teacher Guide Page Map (`guide_layout.yaml`)
 
@@ -187,6 +163,9 @@ so "Guide p.N" on a back is the same for every deck of that kind. Each card's
 | family letter (+ home_1) | p.15 | p.17 |
 | sources | p.16 | p.18 |
 
+In a sequence deck every page after the stories moves down by the extra story cards
+(`src/deck_pattern.py`): Bereshit's connection_1 is on p.13 and its booklet has 19 pages.
+
 ## Print Formats
 
 Defined once in `card-designer/print_formats.json`:
@@ -198,16 +177,9 @@ Defined once in `card-designer/print_formats.json`:
 
 The same components render both; all sizes are relative to the card width (`cqw`).
 
-**Export guard.** `npm run export <id>` first runs the deck validator, then renders
-`/print/<id>?format=…` and measures every card side. It stops (exit 1) and lists
-card id / side / format / px when a back's text section overflows
-(`.pp-card .body` taller than its box) or any text sits outside the safe zone
-(letter: 0.3" from the sheet edge; 5x7: 0.25" inside the trim, i.e. 0.375" from the sheet edge).
-
-| Flag | Effect |
-|---|---|
-| `--skip-validate` | don't run the Python validator |
-| `--allow-overflow` | print the layout problems but export anyway |
+**Export guard.** The export stops (exit 1) and lists card id / side / format / px when a back's text section
+overflows or any text sits outside the safe zone (letter: 0.3" from the sheet edge; 5x7: 0.25" inside the
+trim). Shorten the text; don't shrink the font. Bypass flags: `card-designer/README.md`.
 
 ## Two Visual Worlds
 
@@ -277,34 +249,6 @@ To reproduce an image: find the entry in `generations.jsonl`, copy the `full_pro
 
 PDFs are auto-shrunk after export by `scripts/compress_pdf.py` (JPEG q88, same pixel size; `--no-compress` to skip, or run it by hand on any PDF).
 
-## Generating Cards
-
-```bash
-# Generate raw scene images
-cd src && python generate_images.py ../decks/purim/deck.json
-
-# Generate specific card
-python generate_images.py ../decks/purim/deck.json --card story_1
-
-# Two cheap 1K drafts, then the 2K final from the chosen draft
-python generate_images.py ../decks/purim/deck.json --card story_1 --draft
-python generate_images.py ../decks/purim/deck.json --final --from-draft ../decks/purim/raw/drafts/story_1_d2.png
-
-# Without character references (debugging)
-python generate_images.py ../decks/purim/deck.json --card story_1 --no-refs
-
-# Sync + export with Card Designer
-./sync-deck.sh purim
-cd card-designer && npm run export purim -- --backs --pdf
-```
-
-Pass `--card` for single cards: the script does not skip the home card (it has no art).
-
-**Export rendering:** every side is rendered from `/print/{id}?format=…` at the exact paper size, and
-PNGs are captured at 300 DPI (letter 2375x3125, 5x7 1500x2100).
-
----
-
 ## feedback.json Structure
 
 ```json
@@ -335,7 +279,7 @@ PNGs are captured at 300 DPI (letter 2375x3125, 5x7 1500x2100).
 
 **Status values:** pending, needs_review, approved, needs_revision
 
-The 06 Editor drafts this file (v3 decks use `deck_id`; older decks have `parasha` + `deck_version`).
+The 06 Editor drafts this file (older decks have `parasha` + `deck_version` instead of `deck_id`).
 
 ## references/ Directory (legacy)
 
@@ -344,27 +288,16 @@ the series style comes from `style/plates/`. A deck's `references/` folder is on
 `manifest.json` entries are used (with a warning) for a character missing from the library, and
 `style_hero.png` only when `style/plates/` is empty. Purim and the archived decks still have one.
 
-## Workflow: Creating a Complete Deck
-
-1. **Pipeline 00 → 03** (plan, research, structure, sensitivity ★, content), then `python3 src/assemble_deck.py decks/{id}`
-2. **New characters:** `characters/{key}/character.yaml`, then `generate_references.py --character {key} --versions 2` and `--accept vN` ★
-3. **05 Visual Director** → assemble → `generate_images.py --card … --draft` for each card
-4. **05b Image QA** picks ★ → `--final --from-draft …` → assemble
-5. **06 Editor** (validator must pass)
-6. **Export:** `./sync-deck.sh {id} && cd card-designer && npm run export {id} -- --backs --pdf`
-7. **Extras + guide** (below), then `python3 scripts/sync_to_hub.py {id}`
-
 ## Printable Extras
 
 `decks/{id}/extras.yaml` holds the extras data (vocab with nikud, bingo/I-spy/match/Listen & Do
 settings), checked against `schemas/extras.schema.json`. Do not put it in deck.json.
 
 ```bash
-cd src
-python generate_items.py ../decks/bereshit          # item art -> items/shared/{id}/ or decks/{id}/extras/items/{id}/
-python coloring.py ../decks/bereshit                # story line art (4 AI edits, once) -> extras/art/coloring/
-python generate_activities.py ../decks/bereshit     # -> decks/{id}/extras/{bingo,ispy,match,listen_do,coloring,sequencing}.pdf
-cd .. && python3 src/build_guide.py decks/bereshit  # teacher guide booklet -> decks/{id}/print/{id}-guide.pdf
+python3 src/generate_items.py decks/bereshit        # item art -> items/shared/{id}/ or decks/{id}/extras/items/{id}/
+python3 src/coloring.py decks/bereshit              # story line art (one AI edit per story card, once) -> extras/art/coloring/
+python3 src/generate_activities.py decks/bereshit   # -> decks/{id}/extras/{bingo,ispy,match,listen_do,coloring,sequencing}.pdf
+python3 src/build_guide.py decks/bereshit           # teacher guide booklet -> decks/{id}/print/{id}-guide.pdf
 ```
 
 - `extras/art/` holds the two AI scenes (reused; re-measure Listen & Do `pos` boxes if regenerated)

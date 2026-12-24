@@ -4,7 +4,7 @@
 # weighted_percent = sum over sections of (section score / section max) * weight.  Weights add to 100.
 #
 # PASS = all of:
-#   - src/validate_deck.py passes (when the script exists)
+#   - src/validate_deck.py passes
 #   - no criterion marked blocking: true scored 0
 #   - no issue with severity "critical"
 #   - weighted_percent >= pass_percent

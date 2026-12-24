@@ -10,10 +10,10 @@ into your next project. Whenever a technical word comes up, I define it the firs
 
 Parasha Pack turns a weekly Torah portion (or a holiday) into a **classroom kit for 4-to-6-year-olds**:
 
-- **10 cards** (12 for a holiday). Each has a picture side for the children and a teacher side with a
+- **10 cards** (12 for a holiday, 13 for Bereshit's seven days). Each has a picture side for the children and a teacher side with a
   short script: what to **SAY**, what to **ASK**, one **Hebrew word** with a hand gesture.
 - **A home card** that goes home on Friday with one Shabbat-table question.
-- **A 16-page teacher guide booklet**: background, "Our Sages teach…", scripted answers to hard questions.
+- **A teacher guide booklet** (16 pages for a standard deck): background, "Our Sages teach…", scripted answers to hard questions.
 - **Printable extras**: bingo, I-spy, match-it, Listen & Do, coloring pages, a story-order game.
 
 The *why* is something you know better than I do. A preschool teacher has about 15 minutes, a room
@@ -61,7 +61,7 @@ final say.
 
 Then a script called `assemble_deck.py` acts as **the stapler**: it checks each person's pages and
 staples them into deck.json. Nobody copies and pastes between files by hand. That's where mistakes
-used to creep in.
+used to creep in. You run it as `python3 src/deck.py check {id}`, which also calls the proofreader below.
 
 ### The validator is a proofreading colleague
 
@@ -105,15 +105,18 @@ Follow one deck from idea to classroom:
 series.yaml           the year plan: which deck, which value, which power word
     ↓
 pipeline/*.yaml       the 8 agents' written work, one file each
-    ↓ assemble_deck.py   (the stapler; checks each file, then runs the validator)
+    ↓ deck.py check      (the stapler + the proofreader)
 deck.json             the lesson plan
     ↓ generate_images.py   (style plate + character sheets + scene → AI picture)
 raw/*.png             pictures with NO text in them
-    ↓ sync-deck.sh → Card Designer (a small website that lays out cards)
+    ↓ deck.py export     (the Card Designer, a small website that lays out cards, reads the deck folder)
 images/, backs/, print/*.pdf
     ↓ scripts/sync_to_hub.py
 simonbrief-hub        your website, where teachers can view and download
 ```
+
+The whole thing has one front door, run from the project folder: `python3 src/deck.py new` starts this week's
+deck, `check` builds and proofreads it, `export` prints it.
 
 One detail matters a lot: **the AI never draws text.** Image models are bad at spelling, and terrible
 at Hebrew with nikud. So the AI paints only the scene, and the Card Designer adds every word on top
@@ -221,23 +224,54 @@ Purim rebuild uses אַמִּיצָה (brave, feminine) for Esther and gives the
 
 ---
 
-## 6. Potential pitfalls (for future you)
+## 6. The big tidy-up (December 2026)
 
-- **Editing the copy instead of the master.** Never edit `card-designer/content/{id}/deck.json` or a
-  PNG in `images/`. They're overwritten on the next sync/export. Edit the pipeline YAML, then assemble.
+By December the project worked, but it had **two of almost everything**:
+
+- **Two copies of every deck.** The Card Designer kept its own copy of the words and pictures, and a script
+  called `sync-deck.sh` had to be run by hand to refresh it.
+- **Two ways to start a deck.** The new pipeline, and old commands that still made the old format, which the
+  Card Designer couldn't even read.
+- **Two places to review.** The Card Designer, and an old review site that showed new decks as blanks.
+
+Think of a class list photocopied for the office. A new child joins, you update yours, and nobody updates the
+office's. Both lists look official, and nothing tells you which one is wrong. That's called **drift**: two
+copies of one fact slowly disagreeing. Here, if you forgot to sync, you could print last week's
+words and never see an error.
+
+A reminder to sync more carefully wouldn't fix that. **Deleting the second copy** does. The Card Designer now
+reads the real deck folder, the old commands and the review site are gone, and one command, `deck.py`, does
+the rest.
+
+**How do you delete that much and sleep at night?** By proving the output didn't change. Changing the inside
+of a program without changing what it produces is called **refactoring**. We exported all of Bereshit and
+Purim after the change and compared the pictures with the ones from before, **pixel for pixel: 50 images,
+zero differences** (13 Bereshit cards and 12 Purim cards, front and back). The automated tests passed too. And
+git still remembers every deleted file, so "deleted" never means "lost."
+
+*Lesson:* old code that "might be useful" isn't free. Someone will follow it, as our own instructions
+once did.
+
+**And a mistake worth keeping.** While making the Vayechi deck, the check failed, and the command that costs
+money ran anyway, because the two were joined with "then" instead of "only if that worked." Eighteen pictures were
+drawn from a prompt that still said TODO: $1.21 gone. The picture maker now refuses a TODO prompt before spending
+anything. *Lesson:* put the guard on the thing that costs money. Don't rely on remembering.
+
+---
+
+## 7. Potential pitfalls (for future you)
+
+- **Editing the output instead of the master.** Never edit `deck.json` or a PNG in `images/`. They're
+  overwritten on the next check or export. Edit the pipeline YAML, then run `deck.py check`.
 - **Forgetting the spend ledger.** Set `PP_SPEND_LEDGER` and `PP_BUDGET_USD` before generating images.
   Without them, nothing stops a loop from spending real money.
-- **Generating the home card.** `generate_images.py` doesn't skip the home card yet. Always use `--card`.
-- **Old tools still around.** `generate_deck.py` and `python -m workflows deck` still make the old v2
-  format, which the Card Designer can't read. Use the pipeline.
-- **The review site** still shows v2 fields, so v3 decks look blank there. Use the Card Designer.
 - **Regenerating art changes measurements.** The Listen & Do answer key boxes were measured by hand on
   one picture. A new picture means re-measuring.
 - **Nothing has been test-printed on a real printer yet.** Duplex alignment is the first thing to check.
 
 ---
 
-## 7. What good engineers think about
+## 8. What good engineers think about
 
 - **Stacked pull requests.** A **pull request (PR)** is a proposed change waiting for review. We built
   eleven of them, each on top of the last, like floors of a building: the image fix, then the plan,
@@ -245,7 +279,7 @@ Purim rebuild uses אַמִּיצָה (brave, feminine) for Esther and gives the
   small enough to review in one sitting. Merge them bottom-up.
 - **Version control as a time machine.** Git remembers every saved version. That's why we commit
   before regenerating art and keep runners-up in `alternates/` instead of `final_v2_REAL.png`.
-- **Tests before features.** There are about 200 automated tests (`python3 -m pytest tests -q`). They
+- **Tests before features.** There are about 250 automated tests (`python3 -m pytest tests -q`). They
   check things like "any two bingo boards share at most 6 pictures" and "Story 2 is really on page 7."
   They're the fire drill you run before the fire.
 - **Budgets and ledgers.** Every image call writes a receipt line. The overnight run had a hard $15 cap
@@ -256,9 +290,9 @@ Purim rebuild uses אַמִּיצָה (brave, feminine) for Esther and gives the
 
 ---
 
-## 8. Best practices demonstrated (name them, reuse them)
+## 9. Best practices demonstrated (name them, reuse them)
 
-1. **Single source of truth**: deck.json, `characters/`, `style_config.yaml`, `print_formats.json`.
+1. **Single source of truth**: the pipeline YAML, `characters/`, `style_config.yaml`, `print_formats.json`.
 2. **Fail loudly**: validator errors and the export guard stop the line instead of shipping a bad card.
 3. **Separation of concerns**: AI draws scenes; code draws text; each agent owns specific fields.
 4. **Schemas as contracts**: a **schema** is a written rule for a file's shape. Each pipeline file has one.
@@ -270,7 +304,7 @@ Purim rebuild uses אַמִּיצָה (brave, feminine) for Esther and gives the
 
 ---
 
-## 9. The one or two most important concepts
+## 10. The one or two most important concepts
 
 If you remember only two things, make them these.
 
@@ -287,7 +321,7 @@ four-year-old?
 
 ---
 
-## 10. What to build next
+## 11. What to build next
 
 **A "teacher feedback loop" app.** The pilot kit in `docs/pilot/` already has a daily tick grid and an
 8-question feedback form, but on paper. Build a tiny web form (or a Google Form read by a Python

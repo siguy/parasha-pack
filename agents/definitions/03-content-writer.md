@@ -105,8 +105,7 @@ happy, proud, calm, excited, scared, brave, sad, surprised).
 ## After writing
 
 ```bash
-python3 src/assemble_deck.py decks/{id}      # placeholders for prompts until 05 exists
-python3 src/validate_deck.py decks/{id}/deck.json   # when the validator exists (assemble runs it too)
+python3 src/deck.py check {id}      # merges and validates; prompts are placeholders until 05 exists
 ```
 Fix every error before handing off.
 

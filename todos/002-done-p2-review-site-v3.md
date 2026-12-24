@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 priority: p2
 tags: [code, review-site, v3]
 ---
@@ -28,3 +28,7 @@ tags: [code, review-site, v3]
 - Bereshit and Purim cards show titles, backs and guide text in the review site.
 - A test calls `regenerate_card` with `subprocess.run` mocked and checks the command parses
   with `generate_images.parse_args`.
+
+## Resolution (2026-12-24)
+`review-site/` was deleted instead of fixed. Decks are reviewed in the Card Designer
+(`cd card-designer && npm run dev`) or in the exported PDF.

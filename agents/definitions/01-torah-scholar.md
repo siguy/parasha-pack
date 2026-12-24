@@ -13,10 +13,9 @@ says, what our Sages add, which moments a 4–6 year old can hold, and which pas
   missing, fetch it first:
 
   ```bash
-  cd src && python3 -c "from sefaria_client import fetch_parasha_research; fetch_parasha_research('noach')"
-  # or: python3 sefaria_client.py research noach
+  python3 src/sefaria_client.py research noach      # deck.py new already does this
   ```
-  If the parasha has no plan in `RESEARCH_PLANS` (sefaria_client.py), pass the verse refs yourself.
+  If the parasha has no plan in `RESEARCH_PLANS` (sefaria_client.py), add one there first.
   If Sefaria is down, say so in `summary` and mark claims you could not check.
 
 ## Output

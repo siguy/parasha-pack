@@ -1,31 +1,29 @@
 # Source Code Documentation
 
-Python modules for generating and managing Parasha Pack card decks.
+Python modules for generating and managing Parasha Pack card decks. Run every command from the repo root.
 
 ## Module Overview
 
 | Module | Purpose |
 |--------|---------|
-| `workflows/` | Character workflow, research lookups and `list` CLI (`python -m workflows`); its `deck` command is legacy v2 |
-| `generate_deck.py` | **Legacy:** writes a v2 deck template. New decks come from the v3 pipeline + `assemble_deck.py` |
+| `deck.py` | **The main command:** `new [id]`, `check <id>`, `export <id> [--format letter\|5x7]` |
 | `generate_images.py` | Generate raw card images to `raw/`; assembles system prompt layers via `build_generation_prompt()` |
 | `generate_references.py` | Generate identity sheet versions into `characters/{key}/` and `--accept` one |
 | `style_config.py` | Loads `style/style_config.yaml` (style text, safety rules, composition, plates, limits, `prompt_version`) |
 | `spend_ledger.py` | Records every image API call and refuses calls past the budget (`PP_SPEND_LEDGER`, `PP_BUDGET_USD`) |
 | `validate_deck.py` | Check a v3 deck.json for mistakes (budgets, counts, characters, Hebrew nikud + gender, prompts, guide pages) |
 | `hebrew_gender.yaml` | Masculine/feminine word pairs (+ fallback character genders) used by the validator's gender check |
-| `migrate_v2_to_v3.py` | Mechanical v2 → v3 deck migration |
-| `image_prompts.py` | Exposes the style constants read from `style/style_config.yaml` + scene-only `build_*_v2()` templates |
-| `schema.py` | Data structures, type definitions, and card schemas |
+| `image_prompts.py` | Names for the style constants read from `style/style_config.yaml` |
 | `sefaria_client.py` | Sefaria API: current parasha, plus the `research/{parasha}.yaml` verse cache |
 | `character_library.py` | Reads the shared `characters/{key}/character.yaml` library (single source of truth for characters) |
 | `series.py` | Loads and validates `series.yaml` (the year plan) |
-| `assemble_deck.py` | Merges `decks/{id}/pipeline/*.yaml` into `deck.json` after schema + cross-file checks, then runs `validate_deck.py` |
+| `assemble_deck.py` | Merges `decks/{id}/pipeline/*.yaml` into `deck.json` after schema + cross-file checks, then runs `validate_deck.py`. `deck.py check` calls it; use it directly for `--dry-run` |
 | `contact_sheet.py` | `make_contact_sheet(paths, labels, out_path, cols)`: labeled image grid for Image QA and identity reviews |
-| `config.py` | Configuration constants (image model, sizes, prices `IMAGE_PRICE_USD`, draft/final sizes). The `CARD_*`/`BLEED_*` print constants are v2 leftovers; print sizes live in `card-designer/print_formats.json` |
+| `config.py` | Configuration constants (image model, sizes, prices `IMAGE_PRICE_USD`, draft/final sizes). Print sizes live in `card-designer/print_formats.json` |
 | `extras_data.py` | Loads and checks `decks/{id}/extras.yaml` against `schemas/extras.schema.json` |
 | `generate_items.py` | Item art for extras: color picture, line art (Gemini edit), cutout; reused once made |
 | `generate_activities.py` | Extras PDFs (bingo, I-spy, match, Listen & Do, coloring, sequencing) via Jinja2 + Playwright |
+| `deck_pattern.py` | Card counts and guide pages for standard, holiday and sequence decks |
 | `bingo.py` | Fair bingo boards, chosen by simulating 2000 games (4-corners win rule) |
 | `ispy.py` | Places item cutouts on the I-spy background in code, so counts are exact |
 | `coloring.py` | Story-card line art for coloring pages + cut-grid geometry |
@@ -35,107 +33,19 @@ Python modules for generating and managing Parasha Pack card decks.
 Scripts outside `src/`: `scripts/compress_pdf.py` (shrinks PDF art as JPEG, same pixels) and
 `scripts/sync_to_hub.py` (publishes decks to simonbrief-hub). Extras commands: `decks/CLAUDE.md`, `docs/extras.md`.
 
-Deprecated v1 code lives in `archive/` for reference. Do not use for new decks.
-
-## Image Generation Flow
-
-```
-deck.json image_prompt (pure scene description)
-        ↓
-build_generation_prompt() layers style + world + safety + composition + rules
-        ↓
-    raw/{card_id}.png (scene only, NO text, NO borders)
-        ↓
-Card Designer React (card-designer/)
-        ↓
-    npm run export <deckId>
-        ↓
-    images/{card_id}.png (final fronts with text + borders)
-    backs/{card_id}_back.png (teacher content backs)
-```
-
-**Key principles:**
-- AI generates scene-only images. Text and borders are rendered by React components.
-- Deck prompts are **pure scene descriptions** — no composition, no rules.
-- `build_generation_prompt()` layers style, world setting, safety, composition, and rules at generation time.
-
----
-
-## workflows/
-
-High-level workflow functions that encapsulate research, creation, and generation steps.
-
-### Character Workflow
-
-```python
-from workflows import CharacterWorkflow
-
-# Full workflow (research + design + generate + save)
-CharacterWorkflow.create("miriam", deck_path="decks/beshalach", api_key="...")
-
-# Step-by-step
-workflow = CharacterWorkflow("miriam", "decks/beshalach")
-workflow.research()              # -> CharacterResearch dataclass
-workflow.design()                # -> CharacterDesign dataclass
-workflow.generate_references()   # -> characters/{key}/identity_v1.png, identity_v2.png (then --accept vN)
-workflow.add_to_manifest()       # -> updates manifest.json
-workflow.save_research()         # -> saves research JSON
-```
-
-### Deck Workflow (legacy v2)
-
-`DeckWorkflow` and `python -m workflows deck` still produce a **v2** template via `generate_deck.py`.
-Use the v3 pipeline (`agents/AGENT_PIPELINE.md`) for new decks.
-
-```python
-from workflows import DeckWorkflow
-
-# Full workflow
-DeckWorkflow.full_create("Beshalach", "decks/beshalach")
-
-# Step-by-step
-workflow = DeckWorkflow("Beshalach")
-workflow.research()       # -> ParashaResearch dataclass
-workflow.create()         # -> creates deck.json, feedback.json, directories
-workflow.save_research()  # -> saves parasha_research.json
-```
-
-### CLI
-
-Run from `src/` (the old `workflows.py` script became the `workflows/` package):
+## deck.py
 
 ```bash
-# Character creation
-python -m workflows character miriam --deck ../decks/beshalach --generate
-
-# Deck creation (legacy v2 template)
-python -m workflows deck Beshalach --output ../decks/beshalach
-
-# Research only
-python -m workflows research character moses
-python -m workflows research parasha yitro
-
-# List available data
-python -m workflows list characters
-python -m workflows list parshiyot
+python3 src/deck.py new               # this week's parasha, from Sefaria's calendar
+python3 src/deck.py new vayechi       # a named deck (its id in series.yaml)
+python3 src/deck.py check vayechi     # assemble_deck + validate_deck; exit 1 on errors
+python3 src/deck.py export vayechi    # check, then PNG fronts + backs + letter PDF
 ```
 
----
-
-## generate_deck.py (legacy)
-
-Creates **v2** deck templates with placeholder cards. Its counts are the old v2 ones, not D1 (10/12).
-
-**`create_deck_template(parasha_name, parasha_he, ref, theme, border_color, is_holiday) -> dict`**
-- Standard deck: 10 cards (1 anchor, 2 spotlight, 4 story, 2 connection, 1 power_word)
-- Holiday deck: +3 tradition cards = 13 cards (v2; a v3 holiday deck is 12 including the home card)
-
-```bash
-python generate_deck.py                              # Current parasha from Sefaria
-python generate_deck.py --parasha "Yitro"            # Specific parasha
-python generate_deck.py --parasha "Purim" --holiday  # Holiday deck (adds tradition cards)
-python generate_deck.py --output ../decks/yitro      # Custom output path
-```
+- `new` writes `decks/{id}/pipeline/00-series.yaml` from `series.yaml` (fields it can't know are `TBD`) and fills
+  `research/{id}.yaml`. It never overwrites an existing `00-series.yaml`.
+- `new` and `check` end by naming the next pipeline file to write.
+- `export` runs the Card Designer exporter, which reads `decks/{id}/` directly.
 
 ---
 
@@ -144,19 +54,19 @@ python generate_deck.py --output ../decks/yitro      # Custom output path
 Generates card images using Gemini API. Default model is Nano Banana 2 (`gemini-3.1-flash-image`); override with `GEMINI_IMAGE_MODEL` in `.env` (e.g. `gemini-3-pro-image`). Set resolution with `--size 512|1K|2K|4K` (default 2K; 3:4 at 2K = 1792x2400). The API returns JPEG, which `save_image_as_png()` re-encodes so `raw/*.png` files are real PNGs. `generate_references.py` uses the same helper and also accepts `--size`.
 
 ```bash
-python generate_images.py ../decks/yitro/deck.json              # Generate all
-python generate_images.py ../decks/yitro/deck.json --card spotlight_1  # Single card
-python generate_images.py ../decks/yitro/deck.json --skip-existing     # Skip existing
-python generate_images.py ../decks/yitro/deck.json --no-refs           # Without character refs
-python generate_images.py ../decks/yitro/deck.json --variants 3        # Generate 3 variants per card
-python generate_images.py ../decks/yitro/deck.json --card story_1 --variants 3  # 3 variants of one card
-python generate_images.py ../decks/yitro/deck.json --card story_1 --draft       # 1K x2 -> raw/drafts/story_1_d1.png, _d2.png
-python generate_images.py ../decks/yitro/deck.json --final --from-draft ../decks/yitro/raw/drafts/story_1_d2.png  # 2K final
+python3 src/generate_images.py decks/bereshit/deck.json                       # every card with art (skips home)
+python3 src/generate_images.py decks/bereshit/deck.json --card spotlight_1    # one card
+python3 src/generate_images.py decks/bereshit/deck.json --skip-existing       # only missing cards
+python3 src/generate_images.py decks/bereshit/deck.json --card story_1 --no-refs       # no reference images
+python3 src/generate_images.py decks/bereshit/deck.json --card story_1 --variants 3    # 3 variants of one card
+python3 src/generate_images.py decks/bereshit/deck.json --card story_1 --draft         # 1K x2 -> raw/drafts/story_1_d1.png, _d2.png
+python3 src/generate_images.py decks/bereshit/deck.json --final --from-draft decks/bereshit/raw/drafts/story_1_d2.png  # 2K final
+python3 src/generate_images.py decks/bereshit/deck.json --card story_1 --edit-from decks/bereshit/raw/story_1.png      # change one detail
 ```
 
 ### Draft → final
 
-`--draft` makes cheap 1K drafts (default 2 variants) in `raw/drafts/{card_id}_d{n}.png` and does not touch `image_path`. `--final --from-draft <file>` makes the 2K final at `raw/{card_id}.png` (card id read from the file name) and passes the chosen draft as a reference labeled "re-render this exact composition at full detail in the same style". No flag = 2K single image as before. Home cards have no art: pass `--card` so `home_1` is skipped (the script does not skip it by itself).
+`--draft` makes cheap 1K drafts (default 2 variants) in `raw/drafts/{card_id}_d{n}.png` and does not touch `image_path`. `--final --from-draft <file>` makes the 2K final at `raw/{card_id}.png` (card id read from the file name) and passes the chosen draft as a reference labeled "re-render this exact composition at full detail in the same style". No flag = 2K single image as before. Home cards have no art and are skipped.
 
 ### Spend ledger
 
@@ -166,7 +76,7 @@ python generate_images.py ../decks/yitro/deck.json --final --from-draft ../decks
 
 `assemble_references()` builds the reference list in a **fixed, labeled order**:
 
-1. **Style plates** from `style/plates/` (1–2, max 3): `card.style_plate` override, else `plate_mapping` in `style_config.yaml` (connection/tradition → classroom, anchor/power_word → object, spotlight/story → deck `story_world_setting`: outdoor → landscape, indoor → interior, default landscape). The deck's `references/style_hero.png` is only a fallback when no plates exist.
+1. **Style plates** from `style/plates/` (1–2, max 3): `card.style_plate` override, else `plate_mapping` in `style_config.yaml` (connection/tradition → classroom, anchor/power_word → object, spotlight/story → deck `story_world_setting`: outdoor → landscape, indoor → interior, default landscape). The deck's `references/style_hero.png` is only a fallback when no plates exist. A card whose `style_plate` is `classroom` also gets the modern-world rules (kippot, modest modern dress), whatever its type. A prompt that still starts with `TODO` is refused before any API call.
 2. **Draft composition** (only `--final --from-draft`).
 3. **Continuity reference** — `card.continuity_ref`, a card_id (→ `raw/{id}.png`) or a path relative to the deck folder.
 4. **Character identity sheets** — each key in `characters_in_scene`, library first, deck manifest fallback with a warning; at most 4 (`limits.max_character_refs`), extras dropped with an error in `project.log`.
@@ -184,11 +94,11 @@ Each image is preceded by an `Image N = <label>:` text part, and the prompt star
 Makes identity sheets in the shared library from the character's locked `visual_anchors`: a 3-angle turnaround (front, 3/4, side) plus a row of 4 expressions (happy, curious, caring, surprised), plain light background, no text, 16:9, with a style plate (default `landscape`) as Image 1.
 
 ```bash
-python generate_references.py --character adam --versions 2   # -> characters/adam/identity_v1.png, identity_v2.png
-python generate_references.py --character adam --accept v2     # -> identity.png; others to alternates/; updates character.yaml
+python3 src/generate_references.py --character adam --versions 2   # -> characters/adam/identity_v1.png, identity_v2.png
+python3 src/generate_references.py --character adam --accept v2     # -> identity.png; others to alternates/; updates character.yaml
 ```
 
-Version numbers never repeat (alternates are counted). The exact prompt is saved as `characters/{key}/identity_prompt.txt`. The character workflow (`workflows/character.py`) calls `generate_identity_versions()` too.
+Version numbers never repeat (alternates are counted). The exact prompt is saved as `characters/{key}/identity_prompt.txt`.
 
 ---
 
@@ -272,21 +182,6 @@ with fixtures in `tests/fixtures/`.
 
 ---
 
-## schema.py
-
-Data structures and type definitions.
-
-### Constants
-
-- `EMOTIONS` - Categorized emotion lists
-- `FEELING_FACES` - Emoji + label mappings
-- `CHARACTER_DESIGNS` - Built at import time from `characters/` (kept so older helpers work; edit the yaml, not this)
-- `IMAGE_SAFETY_RULES` - Content restrictions (read from `style/style_config.yaml`)
-- `PRINT_SPECS` - Print specifications
-- `LAYOUT_ZONES` - Card layout percentages
-
----
-
 ## sefaria_client.py
 
 Sefaria API integration for Torah text and parasha data.
@@ -306,8 +201,8 @@ already exists (and is complete) it is reused, not refetched. Verses and comment
 `RESEARCH_PLANS[parasha]`.
 
 ```bash
-python3 sefaria_client.py research bereshit            # uses the cache if present
-python3 sefaria_client.py research bereshit --refresh  # refetch
+python3 src/sefaria_client.py research bereshit            # uses the cache if present
+python3 src/sefaria_client.py research bereshit --refresh  # refetch
 ```
 
 - English: Metsudah Chumash (CC-BY). Hebrew: Tanach with Nikkud (Public Domain, vowels without cantillation).
@@ -325,9 +220,7 @@ identity_path("adam")                 # None until the identity sheet exists
 visual_anchor_text("mordechai")       # "MORDECHAI: older man...; striped cream-and-brown cloth headwrap; ..."
 ```
 
-Also `validate_character(dict)` and `legacy_design(key)` (feeds `schema.CHARACTER_DESIGNS`).
-The old `CHARACTER_DATABASE` (workflows/research.py) and `DEFAULT_DESIGNS` (workflows/character.py)
-were removed; the workflows read the library instead. See `characters/README.md`.
+Also `validate_character(dict)`. See `characters/README.md`.
 
 ---
 
@@ -337,7 +230,7 @@ were removed; the workflows read the library instead. See `characters/README.md`
 holidays placed with `before: <parasha id>`.
 
 ```bash
-python3 series.py   # summary + validation
+python3 src/series.py   # summary + validation
 ```
 
 `year_order()` gives the teaching order. `validate_series()` checks unique ids, valid status/type,
@@ -357,5 +250,5 @@ need a `characters/` entry.
 ### Add a New Parasha to Research Database
 
 1. Add a `RESEARCH_PLANS["{id}"]` entry in `sefaria_client.py` (verses + commentaries)
-2. `python3 sefaria_client.py research {id}` → `research/{id}.yaml` (read by the Torah Scholar)
-3. Add the deck to `series.yaml` (`python3 series.py` to validate)
+2. Fill in the deck's entry in `series.yaml` (`python3 src/series.py` to validate)
+3. `python3 src/deck.py new {id}` fetches the verses into `research/{id}.yaml` (read by the Torah Scholar)

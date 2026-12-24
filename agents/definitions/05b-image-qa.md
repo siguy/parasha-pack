@@ -92,7 +92,7 @@ pick + reason in `docs/overnight/decisions.md`.
 
 ## Handoff
 
-→ final generation for each pick → score finals → `python3 src/assemble_deck.py decks/{id}` → Editor (06)
+→ final generation for each pick → score finals → `python3 src/deck.py check {id}` → Editor (06)
 
 Route flags to: Visual Director (prompt, composition, characters), Simon (anything about Hashem, modesty
 or a character design).

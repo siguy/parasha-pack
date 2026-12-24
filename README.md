@@ -4,11 +4,12 @@ Illustrated weekly Torah portion (parasha) and holiday card decks for preschool 
 classrooms (ages 4-6). Each deck has a picture front for the children and a short teacher script on
 the back, plus printable extras (bingo, I-spy, coloring, ...) and a letter-size teacher guide booklet.
 
-- **Standard deck:** 10 cards. **Holiday deck:** 12 cards. Both include a home card for families.
+- **Standard deck:** 10 cards. **Holiday deck:** 12 cards. Both include a home card for families. When the
+  story is a numbered list, each item gets a card (Bereshit's 7 days: 13 cards).
 - **Default print:** 8.5x11 letter, one card per sheet, double-sided (flip on long edge) on a home or school printer.
 - **Optional print:** 5x7 cards with bleed for a print shop.
 
-Current decks: `decks/bereshit/` (with extras and guide) and `decks/purim/`. Older decks are in `decks/archive/`.
+Current decks: `decks/bereshit/` (with extras and guide), `decks/vayechi/` (with guide) and `decks/purim/`. Older decks are in `decks/archive/`.
 
 ## Quick start: make a new deck
 
@@ -19,47 +20,43 @@ pip install -r requirements.txt && python -m playwright install chromium
 source .env && export GEMINI_API_KEY                  # .env holds GEMINI_API_KEY (and HUB_DIR)
 export PP_SPEND_LEDGER=/tmp/spend_ledger.jsonl PP_BUDGET_USD=5   # receipt + hard spending cap
 
-# 1. Plan + research (agents 00, 01): add the deck to series.yaml, then
-(cd src && python3 series.py)                          # check the year plan
-(cd src && python3 sefaria_client.py research noach)   # cache key verses → research/noach.yaml
-#    (first add a RESEARCH_PLANS["noach"] entry in src/sefaria_client.py: which verses to fetch)
+# 1. Start the deck: writes decks/noach/pipeline/00-series.yaml and research/noach.yaml
+python3 src/deck.py new noach                          # leave out "noach" for this week's parasha
+#    (verses to fetch are listed per parasha in RESEARCH_PLANS, src/sefaria_client.py: add noach there first)
 
-# 2. Write decks/noach/pipeline/00-series … 03-content.yaml (agents 00-03; Simon approves 02b), then
-python3 src/assemble_deck.py decks/noach               # merge → deck.json + run the validator
+# 2. Finish 00-series, write 01-research … 03-content.yaml (agents 00-03; Simon approves 02b), then
+python3 src/deck.py check noach                        # merge → deck.json, validate, name the next step
 
-# 3. Write pipeline/05-visual.yaml (agent 05), assemble, then 2 cheap 1K drafts per card (repeat --card)
-python3 src/assemble_deck.py decks/noach
-(cd src && python3 generate_images.py ../decks/noach/deck.json --card story_1 --draft)
+# 3. Write 05-visual.yaml (agent 05), check, then 2 cheap 1K drafts per card (repeat --card)
+python3 src/deck.py check noach
+python3 src/generate_images.py decks/noach/deck.json --card story_1 --draft
 python3 src/contact_sheet.py decks/noach/raw/drafts/contact_sheet.png decks/noach/raw/drafts/*.png --cols 4
 
-# 4. Pick drafts (agent 05b, Simon approves), make the 2K finals, assemble again
-(cd src && python3 generate_images.py ../decks/noach/deck.json --final --from-draft ../decks/noach/raw/drafts/story_1_d2.png)
-python3 src/assemble_deck.py decks/noach
+# 4. Pick drafts (agent 05b, Simon approves), make the 2K finals
+python3 src/generate_images.py decks/noach/deck.json --final --from-draft decks/noach/raw/drafts/story_1_d2.png
 
-# 5. Editor review (agent 06), then check, export and publish
-python3 src/validate_deck.py decks/noach/deck.json
-./sync-deck.sh noach
-(cd card-designer && npm run export noach -- --backs --pdf)               # letter PDF
-(cd card-designer && npm run export noach -- --format 5x7 --backs --pdf)  # optional 5x7
+# 5. Editor review (agent 06), then export and publish
+python3 src/deck.py export noach                       # check + PNGs + letter PDF
+python3 src/deck.py export noach --format 5x7          # optional, for a print shop
 python3 scripts/sync_to_hub.py noach
 
 # 6. Extras + guide (needs decks/noach/extras.yaml and guide.yaml)
-(cd src && python3 generate_items.py ../decks/noach && python3 coloring.py ../decks/noach && python3 generate_activities.py ../decks/noach)
+python3 src/generate_items.py decks/noach && python3 src/coloring.py decks/noach && python3 src/generate_activities.py decks/noach
 python3 src/build_guide.py decks/noach
 ```
 
 Each agent's rules are in `agents/definitions/`; the full pipeline with every command is in
 [agents/AGENT_PIPELINE.md](agents/AGENT_PIPELINE.md). `decks/bereshit/pipeline/` is a complete worked example.
-New characters need an identity sheet first (see `characters/README.md`).
+Look at a deck on screen with `cd card-designer && npm run dev`. New characters need an identity sheet first (see `characters/README.md`).
 
 ## How it fits together
 
 ```
-series.yaml ─► decks/{id}/pipeline/*.yaml ─► assemble_deck.py ─► deck.json
+series.yaml ─► decks/{id}/pipeline/*.yaml ──► deck.py check ───► deck.json
                                                                    │
             style/plates + characters/ ─► generate_images.py ─► raw/*.png
                                                                    │
-                         sync-deck.sh ─► card-designer (Next.js) ─► images/, backs/, print/*.pdf
+            deck.py export ─► card-designer (Next.js) ─► images/, backs/, print/*.pdf
                                                                    │
                                               scripts/sync_to_hub.py ─► simonbrief-hub
 ```
@@ -75,14 +72,14 @@ parasha-pack/
 ├── research/            # Sefaria verse cache
 ├── schemas/             # JSON Schemas: deck v3, extras, each pipeline step
 ├── agents/              # agent roles, pipeline, card/visual specs, rubrics, lessons
-├── src/                 # Python: assemble, validate, images, extras, guide
+├── src/                 # Python: deck.py (the main command), images, extras, guide
 ├── scripts/             # compress_pdf.py, sync_to_hub.py
 ├── card-designer/       # Next.js app: draws the cards, exports PNG + PDF
 ├── templates/           # HTML templates for extras, guide and pilot forms
 ├── items/shared/        # item art reused by every deck's extras
 ├── decks/               # deck data, art and PDFs
 ├── docs/                # extras guide, policies, pilot kit, plans, mockups
-├── review-site/         # old review UI (v2 fields only)
+├── todos/               # known problems, one file each
 └── tests/               # pytest suite
 ```
 

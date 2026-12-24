@@ -5,7 +5,8 @@ Educational Torah portion card decks for preschool/kindergarten (ages 4-6).
 ## Project Overview
 
 This project creates illustrated card decks for each weekly Torah portion (parasha) and holiday.
-A standard deck has **10 cards**, a holiday deck **12** (both include the home card). Each card has
+A standard deck has **10 cards**, a holiday deck **12** (both include the home card); a sequence deck such as
+Bereshit has 6 + N. Each card has
 a picture front and a teacher back (SAY / ASK / Hebrew). Decks also get printable extras and a
 letter-size teacher guide booklet. The deck format is **v3** (`schemas/deck.v3.schema.json`).
 
@@ -28,54 +29,54 @@ parasha-pack/
 │   ├── VISUAL_SPECS.md    # Art style, characters, safety rules
 │   ├── LESSONS_LEARNED.md # Patterns and gotchas
 │   ├── definitions/       # Agent specs (00, 01, 02, 02b, 03, 05, 05b, 06)
-│   ├── tools/             # card-designer.md (sync, export, hub sync)
+│   ├── tools/             # card-designer.md (export, hub sync)
 │   └── rubrics/           # image_qa.yaml, editor.yaml
-├── src/                   # Python source code (see src/CLAUDE.md)
-│   └── archive/           # Deprecated v1 code (do not use)
+├── src/                   # Python source code (see src/CLAUDE.md); deck.py is the main command
 ├── scripts/               # compress_pdf.py, sync_to_hub.py
 ├── card-designer/         # Next.js app: renders fronts/backs, exports PNG + PDF
 ├── templates/             # Jinja2 HTML for extras, guide booklet, pilot forms
 ├── items/shared/          # Reusable item art for extras (color, line, cutout)
 ├── decks/                 # Deck data and images (see decks/CLAUDE.md)
-│   ├── bereshit/          # Active deck (v3, reference example, with extras + guide)
+│   ├── bereshit/          # v3 reference example (13-card sequence deck, extras + guide)
+│   ├── vayechi/           # v3 standard deck (10 cards, guide, no extras yet)
 │   ├── purim/             # v3 holiday deck (12 cards)
 │   └── archive/           # Older decks (beshalach, mishpatim, terumah, tetzaveh, yitro)
 ├── docs/                  # extras.md, policies/, pilot/, plans/, mockups/
-├── review-site/           # Web review interface (still reads v2 fields)
+├── todos/                 # Known problems, one file each
 ├── tests/                 # pytest suite
-├── sync-deck.sh           # Copy a deck into card-designer/content/
 ├── requirements.txt       # Python dependencies
 └── README.md              # User-facing documentation + quick start
 ```
 
 ## Key Workflows
 
-### 1. Create a New Deck (pipeline v3)
+Run every command from the repo root.
 
-Decks are written by 8 agent roles (all played by Claude), each writing one YAML file in
-`decks/{id}/pipeline/`, then merged by a script. No hand-editing of deck.json.
-
-```
-00-series → 01-research → 02-structure → 02b-sensitivity ★ → 03-content
-  → assemble → 05-visual → assemble → drafts → 05b-image-qa ★ → finals → assemble → 06-editor
-```
+### 1. Create a New Deck
 
 ```bash
-python3 src/assemble_deck.py decks/{id}            # merge pipeline/*.yaml → deck.json, then validate
-python3 src/assemble_deck.py decks/{id} --dry-run  # check only
+python3 src/deck.py new            # start this week's parasha (or: new vayechi)
+python3 src/deck.py check vayechi  # merge pipeline/*.yaml into deck.json + validate, name the next step
+python3 src/deck.py export vayechi # check, then PNG fronts + backs + the letter PDF (--format 5x7 for a print shop)
 ```
 
-Full commands: [agents/AGENT_PIPELINE.md](agents/AGENT_PIPELINE.md). `decks/bereshit/pipeline/` is the
-worked example. (`python -m workflows deck` and `src/generate_deck.py` still write the old **v2**
-template; don't use them for new decks.)
+`new` writes `decks/{id}/pipeline/00-series.yaml` from `series.yaml` and fetches the verses. Then 8 agent
+roles (all played by Claude) each write one YAML file in `decks/{id}/pipeline/`; `check` merges them.
+Never hand-edit deck.json.
+
+```
+00-series → 01-research → 02-structure → 02b-sensitivity ★ → 03-content → check
+  → 05-visual → check → drafts → 05b-image-qa ★ → finals → check → 06-editor → export
+```
+
+Full steps: [agents/AGENT_PIPELINE.md](agents/AGENT_PIPELINE.md). Worked example: `decks/bereshit/pipeline/`.
 
 ### 2. Create a New Character
 
 ```bash
 # 1. Write characters/{key}/character.yaml (copy one; identity: null, canonical: false)
-cd src
-python generate_references.py --character miriam --versions 2   # identity_v1.png, identity_v2.png
-python generate_references.py --character miriam --accept v2    # → identity.png, others → alternates/
+python3 src/generate_references.py --character miriam --versions 2   # identity_v1.png, identity_v2.png
+python3 src/generate_references.py --character miriam --accept v2    # → identity.png, others → alternates/
 ```
 
 **Character Review Checkpoint:** Simon picks between 2+ versions before any card uses the character.
@@ -84,25 +85,18 @@ Then set `canonical: true`. See `characters/README.md`.
 ### 3. Generate Card Images
 
 ```bash
-cd src
-python generate_images.py ../decks/bereshit/deck.json --card story_1 --draft     # 2 drafts at 1K
-python generate_images.py ../decks/bereshit/deck.json --final --from-draft ../decks/bereshit/raw/drafts/story_1_d2.png  # 2K final
+python3 src/generate_images.py decks/bereshit/deck.json --card story_1 --draft     # 2 drafts at 1K
+python3 src/generate_images.py decks/bereshit/deck.json --final --from-draft decks/bereshit/raw/drafts/story_1_d2.png  # 2K final
 ```
 
-Always pass `--card` (or `--final`) so the home card, which has no art, is not generated.
+The home card has no art and is skipped automatically.
 
-### 4. Export Final Cards with Card Designer
+### 4. Export
 
-```bash
-./sync-deck.sh bereshit                                # copy deck.json + raw/ into card-designer/content/
-cd card-designer
-npm run export bereshit -- --backs --pdf               # letter (default): PNG fronts + backs + duplex PDF
-npm run export bereshit -- --format 5x7 --backs --pdf  # optional 5x7 vendor print
-```
-
-The export first runs the **deck validator**, then an **overflow guard** that fails if any back's
-text doesn't fit or any text sits outside the safe zone (`--skip-validate`, `--allow-overflow` to
-bypass). PDFs are then shrunk by `scripts/compress_pdf.py` (`--no-compress` to skip).
+`python3 src/deck.py export {id}` stops if the **validator** finds an error, or if the **overflow guard** finds
+back text that doesn't fit or any text outside the safe zone. PDFs are then shrunk by `scripts/compress_pdf.py`.
+For other flags (`--backs-only`, `--allow-overflow`, `--no-compress`, archived decks) call the exporter
+directly: `cd card-designer && npm run export {id} -- --backs --pdf`. See `card-designer/README.md`.
 
 Output:
 - `decks/{id}/images/{card_id}.png` - card fronts (letter: 2375x3125 @ 300 DPI; 5x7 in `images/5x7/`, 1500x2100)
@@ -110,18 +104,15 @@ Output:
 - `decks/{id}/print/{id}-letter.pdf` - duplex PDF: front1, back1, front2… (flip on long edge)
 - `decks/{id}/print/{id}-5x7.pdf` - vendor PDF with bleed
 
-Everything renders from `/print/{deckId}?format=…`, one sheet per page at the exact paper size from
-`card-designer/print_formats.json`. The Card Designer only reads **v3** decks; convert old ones with
-`python src/migrate_v2_to_v3.py decks/{id}/deck.json`.
+The Card Designer reads `decks/` and `decks/archive/` directly, and only **v3** decks.
 
 ### 5. Extras and Teacher Guide
 
 ```bash
-cd src
-python generate_items.py ../decks/bereshit        # item art (color, line, cutout)
-python coloring.py ../decks/bereshit              # story line art for coloring pages
-python generate_activities.py ../decks/bereshit   # bingo, I-spy, match, listen_do, coloring, sequencing PDFs
-cd .. && python3 src/build_guide.py decks/bereshit  # 16-page letter guide → print/{id}-guide.pdf
+python3 src/generate_items.py decks/bereshit        # item art (color, line, cutout)
+python3 src/coloring.py decks/bereshit              # story line art for coloring pages
+python3 src/generate_activities.py decks/bereshit   # bingo, I-spy, match, listen_do, coloring, sequencing PDFs
+python3 src/build_guide.py decks/bereshit           # letter guide booklet → print/{id}-guide.pdf
 ```
 
 Data lives in `decks/{id}/extras.yaml` and `decks/{id}/guide.yaml`. Full guide: `docs/extras.md`.
@@ -139,8 +130,7 @@ anything is written, unless you pass `--allow-invalid`.
 
 ### 7. Review Cards
 
-`review-site/index.html` lists decks from `decks/registry.json`. It still renders v2 card fields, so
-v3 decks show blanks; review v3 decks in the Card Designer (`cd card-designer && npm run dev`).
+`cd card-designer && npm run dev`, then open `http://localhost:3000/{id}`. Or read the exported PDF.
 
 ## Card Types (decision D1)
 
@@ -154,6 +144,8 @@ v3 decks show blanks; review v3 decks in the Card Designer (`cd card-designer &&
 | Power Word | 1 | 1 | Hebrew vocabulary |
 | Home | 1 | 1 | Shabbat-table question + try at home (no AI art) |
 | **Total** | **10** | **12** | |
+
+Sequence decks have one story card per item (6 + N): see [agents/CARD_SPECS.md](agents/CARD_SPECS.md).
 
 ## Agent-Based Workflow (pipeline v3)
 
@@ -178,18 +170,15 @@ Full rules: `style/style_config.yaml` (read by the prompt builder) and `agents/V
 
 | Task | Command |
 |------|---------|
-| Check the year plan | `cd src && python3 series.py` |
-| Fetch research for a parasha | `cd src && python3 sefaria_client.py research bereshit` (`--refresh` to refetch) |
-| Assemble a deck from pipeline YAML | `python3 src/assemble_deck.py decks/bereshit` |
-| Check a deck for mistakes | `python3 src/validate_deck.py decks/bereshit/deck.json` (`--strict`, `--json`) |
-| Cheap drafts, then final | `python generate_images.py ../decks/bereshit/deck.json --card story_1 --draft`, then `--final --from-draft ../decks/bereshit/raw/drafts/story_1_d2.png` |
-| Generate one card at 2K | `python generate_images.py ../decks/bereshit/deck.json --card spotlight_1` |
-| Generate without style plates | `python generate_images.py ../decks/bereshit/deck.json --card story_1 --no-hero` |
+| Start / check / export a deck | `python3 src/deck.py new\|check\|export {id}` |
+| Check the year plan | `python3 src/series.py` |
+| Fetch research for a parasha | `python3 src/sefaria_client.py research bereshit` (`--refresh` to refetch) |
+| Check the pipeline without writing deck.json | `python3 src/assemble_deck.py decks/bereshit --dry-run` |
+| Validate one deck.json | `python3 src/validate_deck.py decks/bereshit/deck.json` (`--strict`, `--json`) |
+| Generate one card at 2K | `python3 src/generate_images.py decks/bereshit/deck.json --card spotlight_1` |
+| Fix one detail of a finished picture | add `--edit-from decks/bereshit/raw/story_1.png` (the prompt then says only what to change) |
 | Contact sheet of drafts | `python3 src/contact_sheet.py out.png decks/bereshit/raw/drafts/*.png --cols 4` |
-| Identity sheet versions | `python generate_references.py --character adam --versions 2`, then `--accept v2` |
-| List characters / research | `cd src && python -m workflows list characters` |
-| Sync deck to Card Designer | `./sync-deck.sh bereshit` |
-| Export final cards + PDF | `cd card-designer && npm run export bereshit -- --backs --pdf` |
+| List characters | `ls characters` |
 | Compress any PDF | `python3 scripts/compress_pdf.py file.pdf` (`--quality 88`) |
 | Build extras / guide | see "Extras and Teacher Guide" above |
 | Publish to the hub | `python3 scripts/sync_to_hub.py bereshit` |
@@ -228,7 +217,7 @@ source .env && export GEMINI_API_KEY
 
 **References sent with every card, in this order:** style plate(s) from `style/plates/`, the chosen draft
 (`--from-draft` only), a `continuity_ref` image, then up to 4 character identity sheets. A deck's
-`references/style_hero.png` is only a legacy fallback when no plates exist. `--no-hero` turns plates off,
+`references/style_hero.png` is only a fallback when no plates exist. `--no-hero` turns plates off,
 `--no-refs` sends no references.
 
 ## Character Consistency System
@@ -291,10 +280,9 @@ Defined once in `card-designer/print_formats.json`:
 
 **Deck Data Flow:**
 ```
-decks/{id}/pipeline/*.yaml → assemble_deck.py → decks/{id}/deck.json  (single source of truth)
+decks/{id}/pipeline/*.yaml → deck.py check → decks/{id}/deck.json  (single source of truth)
         ↓ generate_images.py → decks/{id}/raw/
-        ↓ ./sync-deck.sh {id} → card-designer/content/{id}/
-        ↓ npm run export {id} → images/, backs/, print/*.pdf
+        ↓ deck.py export {id} → images/, backs/, print/*.pdf   (the Card Designer reads decks/{id}/ directly)
         ↓ scripts/sync_to_hub.py {id} → simonbrief-hub
 ```
 

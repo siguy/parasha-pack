@@ -11,3 +11,7 @@
 ## 2026-10-06 — Stick to the Torah text; keep it simple
 - **What happened:** my Day 1 art brief included water (from 1:2), and the backs said "tov" on every day. Both are confusing or inaccurate: tov appears 7 times, none on Day 2 and twice on Day 3.
 - **Rule:** every card's wording and image comes only from that card's verses (the Torah Scholar's `in_text` list). Quote the Hebrew from `research/{parasha}.yaml`, never from memory. One clear focal subject. Midrash goes only in the guide, labeled, with a source.
+
+## 2026-12-24 — Never spend money after a failed check
+- **What happened:** `deck.py check vayechi` had failed, but the same command line went on to make 18 drafts. The prompts were still placeholders, so $1.21 of Simon's $5 was wasted.
+- **Rule:** paid generation runs only after `check` passes (`check && generate`, never `check; generate`). The generator now refuses `TODO` prompts too.

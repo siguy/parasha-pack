@@ -33,7 +33,7 @@ All in `decks/{id}/pipeline/`:
 
 ## The flow, with commands
 
-Run from the repo root unless it says `cd src`.
+Run everything from the repo root.
 
 ```bash
 # 0. Set the spend guard for this session (every image call is logged; calls refused at the budget)
@@ -41,41 +41,38 @@ export PP_SPEND_LEDGER=/path/to/scratchpad/spend_ledger.jsonl
 export PP_BUDGET_USD=15
 source .env && export GEMINI_API_KEY
 
-# 00 Series Planner: edit series.yaml, write pipeline/00-series.yaml, then
-cd src && python3 series.py && cd ..
+# 00 Series Planner: start the deck, replace every TBD in pipeline/00-series.yaml, fill in series.yaml, then
+python3 src/deck.py new {id}                     # no id = this week's parasha; also fetches research/{id}.yaml
+python3 src/series.py
 
-# 01 Torah Scholar: make sure the research cache exists
-ls research/{id}.yaml || (cd src && python3 sefaria_client.py research {id})
-#    write pipeline/01-research.yaml
-
+# 01 Torah Scholar → pipeline/01-research.yaml (from the research cache)
 # 02 Curriculum Designer → pipeline/02-structure.yaml
 # 02b Sensitivity Reviewer → pipeline/02b-sensitivity.yaml      ★ Simon approves
 
 # 03 Content Writer → pipeline/03-content.yaml, then
-python3 src/assemble_deck.py decks/{id}          # also runs src/validate_deck.py
+python3 src/deck.py check {id}                   # merge + validate; names the next step
 
 # 05 Visual Director → pipeline/05-visual.yaml, then
-python3 src/assemble_deck.py decks/{id}          # deck.json now has the prompts
-cd src && python3 generate_images.py ../decks/{id}/deck.json --card story_1 --draft && cd ..   # 2 drafts at 1K; one --card per illustrated card (skip home_1)
+python3 src/deck.py check {id}                   # deck.json now has the prompts
+python3 src/generate_images.py decks/{id}/deck.json --card story_1 --draft   # 2 drafts at 1K; one run per illustrated card
 
 # 05b Image QA
 python3 src/contact_sheet.py decks/{id}/raw/drafts/contact_sheet.png decks/{id}/raw/drafts/*.png --cols 4
 #    score every draft, write pipeline/05b-image-qa.yaml              ★ Simon picks
-cd src && python3 generate_images.py ../decks/{id}/deck.json --final --from-draft ../decks/{id}/raw/drafts/story_1_d2.png
+python3 src/generate_images.py decks/{id}/deck.json --final --from-draft decks/{id}/raw/drafts/story_1_d2.png
 #    (one --final per card, in card order so continuity_ref images exist); score the finals too
-python3 src/assemble_deck.py decks/{id}
+python3 src/deck.py check {id}
 
 # 06 Editor → pipeline/06-editor.yaml + feedback.json draft (must pass)
 
 # Card Designer tool
-./sync-deck.sh {id}
-cd card-designer && npm run export {id} -- --backs --pdf     # letter; add --format 5x7 for vendor print
+python3 src/deck.py export {id}                              # letter; add --format 5x7 for vendor print
 python3 scripts/sync_to_hub.py {id}                          # publish to simonbrief-hub
 ```
 
-## assemble_deck.py
+## What `check` does
 
-`python3 src/assemble_deck.py decks/{id} [--dry-run]`
+`deck.py check {id}` runs `src/assemble_deck.py` (call that directly with `decks/{id} --dry-run` to write nothing):
 
 1. Loads each pipeline file and checks it against its schema (errors name the file and the path,
    e.g. `03-content.yaml: cards/3/back: ...`). Any error → stops, nothing written.

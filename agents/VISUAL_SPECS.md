@@ -192,7 +192,7 @@ Antagonists are **misguided**, not scary.
 
 Card Designer (React) renders text overlay on raw images. The AI-generated image must leave designated zones uncluttered for text readability.
 
-All card types use a standardized title gradient: `h-44 bg-gradient-to-b from-black/50 to-transparent` at the top of the card. This ensures consistent title readability across the deck.
+All card types get the same dark-to-clear title gradient over the top 34% of the card (`card-designer/`, `cards.css`). White titles are hard to read over white clothing or wall drawings, so keep heads and pictures out of the top 25%, and prefer a title that fits on one line.
 
 | Card Type | Overlay Zone | Content | Background Treatment |
 |-----------|--------------|---------|---------------------|

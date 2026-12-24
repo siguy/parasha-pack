@@ -117,21 +117,27 @@ Branch `feat/bereshit-seven-days` on top of `fix/v3-followups` (#15). **PR #17.*
 - [x] 11.2 compress_pdf keeps the original when JPEG would be bigger (line art)
 - [x] 11.3 Hub "Teacher materials" section (#teachers): week plan, printing tips, 8 PDF downloads; sync_to_hub publishes materials/
 - [x] 11.4 hub#4 squash-merged with Simon's approval; live at https://simonbrief.com/parashapacks/bereshit#teachers (all 8 PDFs return 200 publicly)
-- [x] 11.5 Emailed the link plus an explanation to adinabeth@gmail.com, cc simon.brief@gmail.com (Gmail id 1a11140f6db82d49)
+- [x] 11.5 Emailed the link plus an explanation to a teacher, cc Simon (Gmail id 1a11140f6db82d49)
 
 ## Phase 12 — Simplify, then Vayechi (2026-12-24)
 Branch `claude/project-review-parasha-deck-deca89` = `main` + the whole v3 stack (merges cleanly; 246 tests pass).
 
 ### 12A Simplify (proposed; order matters)
-- [ ] A1 One branch: replace the 14 stacked v3 PRs with a single PR to `main` (old PRs closed only after it merges)
-- [ ] A2 One copy of each deck: Card Designer reads `decks/` directly; delete `card-designer/content/` (121 MB) and `sync-deck.sh`
-- [ ] A3 Remove v2: `generate_deck.py`, `workflows/`, `schema.py`, `migrate_v2_to_v3.py`, `src/archive/`, `review-site/` (each only if nothing live imports it; closes todos 001 + 002)
-- [ ] A4 One command: `python3 src/deck.py new|check|export {id}` in place of the 5 separate steps
-- [ ] A5 Docs match the code, across all 3 layers; tests pass; Bereshit export still identical
+- [x] A1 One branch and one PR to `main` instead of the 14 stacked v3 PRs
+- [ ] A1b After Simon merges it: close #3–#15 and #17 (check #2 and #16)
+- [x] A2 One copy of each deck: Card Designer reads `decks/` directly; delete `card-designer/content/` (121 MB) and `sync-deck.sh`
+- [x] A3 Remove v2: `generate_deck.py`, `workflows/`, `schema.py`, `migrate_v2_to_v3.py`, `src/archive/`, `review-site/` (each only if nothing live imports it; closes todos 001 + 002)
+- [x] A4 One command: `python3 src/deck.py new|check|export {id}` in place of the 5 separate steps
+- [x] A5 Docs match the code, across all 3 layers; tests pass; Bereshit export still identical
 
 ### 12B Vayechi (Genesis 47:28–50:26), 10 cards
-- [ ] B1 research cache → 01 text map; B2 structure + sensitivity; B3 content EN/HE; B4 art; B5 QA; B6 letter PDF
+- [x] B1 research cache → 01 text map; B2 structure + sensitivity; B3 content EN/HE; B4 art; B5 QA; B6 letter PDF
 - Story cards proposed: 48:8-12 Yaakov hugs the boys · 48:13-20 crossed hands · 49:28 a blessing for each son · 50:15-21 "Don't be afraid"
 - Middah proposed: Kindness חֶסֶד (word is in 47:29; Yosef's care in 50:21). The text never says Yosef "forgave", so not Forgiveness.
 - Deaths of Yaakov and Yosef: teacher guide only, per the hard-text policy
 - New characters: Yaakov, Yosef, Efraim, Menashe
+
+### Review (2026-12-24)
+- Simplify: about 17,000 lines removed, one copy of each deck, one command. Bereshit + Purim exports: 50 images compared, 0 different.
+- Vayechi: 0 errors, 0 warnings; 20-page letter PDF; 16-page guide. Art $4.40 of the $5 cap ($1.21 of it wasted, see lessons).
+- Open: Simon's review of the art and the Hebrew, a home-printer test print, extras, publishing to the hub.

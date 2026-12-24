@@ -17,11 +17,9 @@ each issue to the agent who owns it.
 ## Step 1: automatic checks
 
 ```bash
-python3 src/assemble_deck.py decks/{id}                 # re-merge; must report 0 errors
-python3 src/validate_deck.py decks/{id}/deck.json       # REQUIRED when the file exists
+python3 src/deck.py check {id}      # re-merge + validate; must report 0 errors
 ```
-Record the result in `validator`. If `src/validate_deck.py` does not exist yet, write `ran: false,
-passed: null` and do the word-budget, nikud and gender checks by hand.
+Record the result in `validator`.
 
 ## Step 2: score the rubric
 
@@ -57,7 +55,7 @@ Route to: `01-torah-scholar` (accuracy), `02-curriculum-designer` (structure, ti
 (framing), `03-content-writer` (text, Hebrew), `05-visual-director` (prompts, art), `tools/card-designer`
 (layout, export).
 
-Then write a **`decks/{id}/feedback.json` draft** for the review site, one entry per card:
+Then write a **`decks/{id}/feedback.json` draft** for Simon's review, one entry per card:
 ```json
 {"deck_id": "bereshit", "review_date": "2026-10-06", "cards": [
   {"card_id": "story_1", "status": "needs_review",
@@ -75,7 +73,7 @@ agent: 06-editor
 deck_id: bereshit
 rubric: agents/rubrics/editor.yaml
 rubric_version: "1.0"
-validator: {ran: true, command: "python3 src/validate_deck.py decks/bereshit/deck.json", passed: true, summary: "0 errors"}
+validator: {ran: true, command: "python3 src/deck.py check bereshit", passed: true, summary: "0 errors"}
 sections:
   content: {scores: {budgets: 2, say_markup: 2, asks_open: 1, transitions: 2, middah_thread: 2, core_and_week: 2, guide_complete: 1}}
   torah_accuracy: {scores: {pshat_cited: 2, midrash_labeled: 2, sensitivity_followed: 2, hashem_language: 2}}
@@ -92,4 +90,4 @@ feedback_json: decks/bereshit/feedback.json
 
 ## Handoff
 
-Pass → export (`agents/tools/card-designer.md`) → Simon. Fail → route issues, then re-run this review.
+Pass → `python3 src/deck.py export {id}` (`agents/tools/card-designer.md`) → Simon. Fail → route issues, then re-run this review.

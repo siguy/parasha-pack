@@ -1,8 +1,8 @@
 # Card Deck Agent System (pipeline v3)
 
 Each "agent" is a role Claude plays, defined in one Markdown file in `definitions/`. Each writes one YAML
-file into `decks/{id}/pipeline/`, checked against a schema in `schemas/pipeline/`. `src/assemble_deck.py`
-then merges the YAML into `deck.json` — no hand merging.
+file into `decks/{id}/pipeline/`, checked against a schema in `schemas/pipeline/`. `python3 src/deck.py check {id}`
+then merges the YAML into `deck.json` and validates it. No hand merging.
 
 ## Agent roster
 
@@ -16,14 +16,14 @@ then merges the YAML into `deck.json` — no hand merging.
 | 05 | [Visual Director](definitions/05-visual-director.md) | palette, scene-only prompts, characters in scene | `05-visual.yaml` |
 | 05b | [Image QA](definitions/05b-image-qa.md) ★ | rubric scores, draft picks (flag-only) | `05b-image-qa.yaml` |
 | 06 | [Editor](definitions/06-editor.md) | scored review, routed issues, feedback.json draft | `06-editor.yaml` |
-| — | [Card Designer](tools/card-designer.md) (tool) | sync → export → hub sync | `images/`, `backs/`, `print/` |
+| — | [Card Designer](tools/card-designer.md) (tool) | export → hub sync | `images/`, `backs/`, `print/` |
 
-The old **04 Hebrew Expert** is merged into 03 Content Writer (one writer owns a card's words in both languages).
+There is no 04: 03 owns a card's words in both languages.
 
 ## Workflow
 
 ```
-[00 Series Planner]       series.yaml entry + 00-series.yaml
+[00 Series Planner]       deck.py new, then finish series.yaml entry + 00-series.yaml
         ↓
 [01 Torah Scholar]        reads research/{parasha}.yaml (Sefaria cache)
         ↓
@@ -32,17 +32,17 @@ The old **04 Hebrew Expert** is merged into 03 Content Writer (one writer owns a
 [02b Sensitivity Reviewer]
         ↓  ★ CHECKPOINT 1: Simon approves verdicts + framing
 [03 Content Writer]       backs + guide + home card (EN + HE)
-        ↓  assemble_deck.py → validate_deck.py
+        ↓  deck.py check
 [05 Visual Director]      scene-only prompts
         ↓  (new character? identity sheets, 2 versions → ★ pick)
-        ↓  assemble_deck.py → generate_images.py --draft (1K)
+        ↓  deck.py check → generate_images.py --draft (1K)
 [05b Image QA]            contact sheet, rubric scores, picks
         ↓  ★ CHECKPOINT 2: Simon picks drafts
         ↓  generate_images.py --final --from-draft (2K) → score finals
-        ↓  assemble_deck.py
+        ↓  deck.py check
 [06 Editor]               scored rubric; validator must pass
         ↓
-[Card Designer tool]      sync-deck.sh → export (letter PDF) → scripts/sync_to_hub.py
+[Card Designer tool]      deck.py export (PNGs + letter PDF) → scripts/sync_to_hub.py
         ↓  ★ CHECKPOINT 3: Simon reviews the printed test copy
 ```
 
@@ -63,7 +63,7 @@ Simon reviews the log in the morning.
 
 ## Card format (short)
 
-- 10 cards standard / 12 holiday, home card included (D1). See [CARD_SPECS.md](CARD_SPECS.md).
+- 10 cards standard / 12 holiday, home card included (D1); 6 + N for a sequence deck. See [CARD_SPECS.md](CARD_SPECS.md).
 - AI draws **scene-only** images to `raw/`; the Card Designer adds all text.
 - Default print = **8.5×11 letter**, duplex, one card per sheet; optional 5×7 vendor export.
 
