@@ -30,12 +30,13 @@ ENV/
 # Logs
 project.log
 
-# Bereshit v3: exported PNGs (~60MB) regenerate from raw/ + deck.json with
-# `./sync-deck.sh bereshit && cd card-designer && npm run export bereshit -- --backs --pdf`.
+# Bereshit and Vayechi: exported PNGs (~60MB a deck) regenerate from raw/ + deck.json with
+# `python3 src/deck.py export bereshit`.
 # The print PDFs and raw art are committed instead.
 decks/bereshit/images/
 decks/bereshit/backs/
-card-designer/content/bereshit/raw/
+decks/vayechi/images/
+decks/vayechi/backs/
 
 # Printable extras: rebuilt every run (src/generate_activities.py)
 decks/*/extras/build/

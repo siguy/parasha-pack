@@ -1,0 +1,23 @@
+agent: 00-series-planner
+deck_id: vayechi
+name_en: Vayechi
+name_he: וַיְחִי
+type: parasha
+holiday: false
+book: Genesis
+ref: "Genesis 47:28–50:26"
+holiday_placement: null
+middah: {en: Kindness, he: חֶסֶד, kid_phrase: "doing something nice without being asked", gesture: "hand on heart, then reach it out"}
+recent_middot: [Joy, Caring for the world, Patience, Trust in Hashem]
+power_word: {he: בְּרָכָה, translit: b'ra-CHA, en: blessing, gesture: "both hands out, palms down"}
+review_words: [{he: טוֹב, en: good, from_deck: bereshit}]
+characters: [yaakov, yosef, efraim, menashe]
+proposed_characters: []
+sensitivities:
+  - "Yaakov's death and burial (Genesis 49:29-50:14): teacher guide only"
+  - "Yosef's death (Genesis 50:24-26): teacher guide only"
+  - "Yaakov's hard words to Reuven, Shimon and Levi (Genesis 49:3-7): teacher guide only"
+  - "What the brothers did to Yosef: 'they had been unkind long ago', no pit and no selling on a card"
+  - "The verses never say Yosef 'forgave' them: say he comforted them and spoke kindly (50:21)"
+  - "Yaakov puts the younger first: every child is blessed, nobody is second best"
+notes: "Simon chose Kindness (2026-12-24). The word chesed is in 47:29; Yosef's care for his brothers is in 50:21."

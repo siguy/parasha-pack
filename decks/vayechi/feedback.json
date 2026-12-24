@@ -1,0 +1,75 @@
+{
+  "deck_id": "vayechi",
+  "review_date": "2026-12-24",
+  "cards": [
+    {
+      "card_id": "anchor_1",
+      "status": "pending",
+      "feedback": []
+    },
+    {
+      "card_id": "spotlight_1",
+      "status": "pending",
+      "feedback": []
+    },
+    {
+      "card_id": "spotlight_2",
+      "status": "needs_review",
+      "feedback": [
+        {
+          "category": "image",
+          "comment": "A small bag and a rolled mat lie on the floor behind Yosef → Accept, or one --edit-from pass ($0.10)",
+          "priority": "low",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "card_id": "story_1",
+      "status": "pending",
+      "feedback": []
+    },
+    {
+      "card_id": "story_2",
+      "status": "needs_review",
+      "feedback": [
+        {
+          "category": "image",
+          "comment": "Yosef looks puzzled more than worried, and the grandsons look a little younger than on story_1 → Accept, or one more --edit-from pass ($0.10)",
+          "priority": "low",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "card_id": "story_3",
+      "status": "pending",
+      "feedback": []
+    },
+    {
+      "card_id": "story_4",
+      "status": "pending",
+      "feedback": []
+    },
+    {
+      "card_id": "connection_1",
+      "status": "pending",
+      "feedback": []
+    },
+    {
+      "card_id": "power_word_1",
+      "status": "pending",
+      "feedback": []
+    },
+    {
+      "card_id": "home_1",
+      "status": "pending",
+      "feedback": []
+    }
+  ],
+  "global_feedback": [
+    "The Hebrew was checked by Claude and the validator, not by a Hebrew reader → Simon's Hebrew review, above all the home question and SHNEYM a-SAR",
+    "Not test-printed on a home printer → Print 2 pages double-sided, flip on long edge, actual size",
+    "No printable extras for this deck yet (guide p.14 says so) → Write extras.yaml, see docs/extras.md"
+  ]
+}

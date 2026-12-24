@@ -1,0 +1,34 @@
+# Yosef, for the Vayechi deck (2026-12-24).
+key: yosef
+name_en: Yosef
+name_he: יוֹסֵף
+aliases: [joseph]
+gender: male
+role: hero
+canonical: false
+version: 1
+identity: identity.png
+identity_version: 1
+visual_anchors:
+  - "grown man in his fifties with olive-brown skin, tall and strong"
+  - "clean-shaven, no beard and no moustache"
+  - "short dark hair with a little grey at the sides, under a plain white linen head cloth with a thin gold band"
+  - "long white linen robe, full coverage, long sleeves, with a wide red sash"
+  - "one simple round gold necklace"
+  - "kind, caring eyes and a calm smile"
+personality: [kind, responsible, caring, calm]
+props: []
+signature_poses:
+  - "One hand on his heart"
+  - "Reaching both hands out to help someone up"
+appears_in: [vayechi]
+source_notes: "Clean-shaven from Genesis 41:14; linen and gold chain from 41:42. Design by Claude; Simon asked Claude to pick and will review."
+research:
+  biblical_refs: ["Genesis 41:14", "Genesis 41:42", "Genesis 48:1-20", "Genesis 50:15-21"]
+  key_stories:
+    - "Brings his sons to Yaakov for a blessing"
+    - 'Tells his brothers "Do not be afraid" and speaks kindly to them'
+  relationships: {Yaakov: his father, Efraim: his younger son, Menashe: his older son}
+  emotional_moments:
+    - {event: "His brothers are worried", emotion: "caring and kind"}
+  age_appropriate_summary: "Yosef was an important leader in Egypt. He used kind words to help his brothers feel better."

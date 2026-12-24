@@ -1,0 +1,78 @@
+# Agent 06: Editor — Vayechi. Every front, back and guide page was read from the exported PDFs.
+agent: 06-editor
+deck_id: vayechi
+rubric: agents/rubrics/editor.yaml
+rubric_version: '1.1'
+validator:
+  ran: true
+  command: python3 src/deck.py check vayechi
+  passed: true
+  summary: 0 errors, 0 warnings
+sections:
+  content:
+    scores:
+      budgets: 2
+      say_markup: 2
+      asks_open: 2
+      transitions: 2
+      middah_thread: 2
+      core_and_week: 2
+      guide_complete: 2
+  torah_accuracy:
+    scores:
+      pshat_cited: 2
+      text_fidelity: 2
+      midrash_labeled: 2
+      sensitivity_followed: 2
+      hashem_language: 2
+  hebrew:
+    scores:
+      nikud: 2
+      gender: 2
+      second_person: 2
+      translit: 2
+  art:
+    scores:
+      image_qa_pass: 2
+      consistency: 1
+      prompts_scene_only: 2
+  print:
+    scores:
+      export_clean: 2
+      legible: 1
+      counts: 2
+    notes: legible = 1 until a real home-printer test page is checked
+weighted_percent: 95.8
+pass: true
+issues:
+- card_id: deck
+  severity: recommended
+  section: hebrew
+  issue: The Hebrew was checked by Claude and the validator, not by a Hebrew reader
+  route_to: 03-content-writer
+  fix: Simon's Hebrew review, above all the home question and SHNEYM a-SAR
+- card_id: deck
+  severity: recommended
+  section: print
+  issue: Not test-printed on a home printer
+  route_to: card-designer
+  fix: Print 2 pages double-sided, flip on long edge, actual size
+- card_id: story_2
+  severity: minor
+  section: art
+  issue: Yosef looks puzzled more than worried, and the grandsons look a little younger than on story_1
+  route_to: 05-visual-director
+  fix: Accept, or one more --edit-from pass ($0.10)
+- card_id: spotlight_2
+  severity: minor
+  section: art
+  issue: A small bag and a rolled mat lie on the floor behind Yosef
+  route_to: 05-visual-director
+  fix: Accept, or one --edit-from pass ($0.10)
+- card_id: deck
+  severity: minor
+  section: content
+  issue: No printable extras for this deck yet (guide p.14 says so)
+  route_to: extras
+  fix: Write extras.yaml, see docs/extras.md
+feedback_json: decks/vayechi/feedback.json

@@ -1,0 +1,352 @@
+agent: 03-content-writer
+deck_id: vayechi
+cards:
+  - card_id: anchor_1
+    title_en: Vayechi
+    title_he: וַיְחִי
+    back:
+      objective: "Yaakov and Yosef show kindness to their family"
+      say: |-
+        **Look at these hands!** [Point to the hands]
+        **They belong to a very old grandfather named Yaakov.**
+        **One hand goes this way, and one hand goes that way!** [Cross your arms]
+        **This week we'll find out why, and we'll learn about kindness.** [Hand on heart, reach out]
+      ask:
+        - {text: "What do you notice about the hands?", type: wh}
+        - {text: "How can hands be kind?", type: open}
+      minutes: 3
+      core: true
+      transition: "Whose heads are under those hands?"
+      guide_ref: {page: 2}
+    guide:
+      pshat:
+        text: >-
+          Vayechi is the last parasha in the book of Bereshit. Yaakov has lived in Egypt for 17 years, near his
+          son Yosef (47:28). He asks Yosef to treat him with "kindness and truth" (חֶסֶד וֶאֱמֶת, 47:29), blesses
+          Yosef's two sons and then all of his own sons. Near the end, Yosef comforts his brothers. The picture
+          shows the moment from 48:14: "he crossed his hands" (שִׂכֵּל אֶת־יָדָיו).
+        refs: ["Genesis 47:28-29", "Genesis 48:14", "Genesis 49:28", "Genesis 50:19-21"]
+      sages:
+        - {text: "Our Sages teach that kindness to someone who has died is called true kindness, because that person can't pay it back. This is for the teacher, not for the children.", source: "Rashi on Genesis 47:29"}
+      hard_questions: []
+      adapt:
+        see: "Cover the picture with paper and uncover it slowly, starting with one hand."
+        do: "Children who can't cross their arms can cross two fingers or two crayons."
+        join: "Children can answer by showing what kind hands do: wave, help up, pat a knee."
+      extend: "Trace each child's two hands, cut them out and glue them crossed on a card for someone at home."
+      tip: "Use the kindness gesture (hand on heart, then reach it out) every day this week."
+
+  - card_id: spotlight_1
+    title_en: Yaakov
+    title_he: יַעֲקֹב
+    back:
+      objective: "Yaakov is a very old, loving grandfather"
+      say: |-
+        **This is Yaakov. He was very, very old!** [Stroke a long pretend beard]
+        **He lived in Egypt with his big family.**
+        **His eyes were tired, and it was hard for him to see.** [Squint your eyes]
+        **But he had so much love to give!** [Hug yourself]
+      ask:
+        - {text: "How can you tell that Yaakov is old?", type: wh}
+        - {text: "Who is the oldest person you know?", type: open}
+      hebrew: {word: סַבָּא, translit: SA-ba, meaning: grandfather, gesture: "stroke a long pretend beard"}
+      minutes: 3
+      core: false
+      transition: "Someone is coming to visit Yaakov…"
+      guide_ref: {page: 4}
+    guide:
+      pshat:
+        text: >-
+          "Yaakov lived in the land of Egypt" (וַיְחִי יַעֲקֹב בְּאֶרֶץ מִצְרַיִם, 47:28) for 17 years, and he lived to
+          147. The verses say his eyes were heavy with age and he could not see (48:10). The Torah also calls him
+          Yisrael, so you will see both names in this parasha. The word saba is modern Hebrew, not from the verse.
+        refs: ["Genesis 47:28", "Genesis 48:10"]
+      sages: []
+      hard_questions: []
+      adapt:
+        see: "Show a photo of a much older person next to a photo of a child."
+        do: "Children can walk slowly across the rug like someone very old."
+        join: "A child can point to the beard, the eyes or the smile in the picture."
+      extend: "Invite a grandparent or an older friend of the school to visit and tell one short story."
+      tip: "Some children have lost a grandparent or don't have one nearby. Say 'someone older who loves you' as well as 'grandfather'."
+
+  - card_id: spotlight_2
+    title_en: Yosef
+    title_he: יוֹסֵף
+    back:
+      objective: "Yosef takes care of his family with kindness"
+      say: |-
+        **This is Yosef, Yaakov's son. He was an important leader in Egypt.** [Stand up tall]
+        **He made sure his family had food to eat.** [Pretend to hand out bread]
+        **And he knew how to say kind words.** [Hand on heart, reach out]
+      ask:
+        - {text: "What did Yosef do for his family?", type: recall}
+        - {text: "Show me a kind face!", type: nonverbal}
+      hebrew: {word: חֶסֶד, translit: CHE-sed, meaning: kindness, gesture: "hand on heart, then reach it out"}
+      minutes: 3
+      core: false
+      transition: "Who needs Yosef's kind words?"
+      guide_ref: {page: 5}
+    guide:
+      pshat:
+        text: >-
+          Yosef tells his brothers, "I will feed you and your little ones" (50:21), and the verse says he spoke to
+          their hearts (וַיְדַבֵּר עַל־לִבָּם). He was Pharaoh's second in command. That is why he is drawn in
+          linen with a gold chain (41:42) and without a beard (41:14). The word chesed is in Yaakov's request to
+          him (47:29).
+        refs: ["Genesis 41:14", "Genesis 41:42", "Genesis 47:29", "Genesis 50:21"]
+      sages: []
+      hard_questions:
+        - {q: "Where is Yosef's colorful coat?", answer: "That was when he was a boy. Now he is all grown up and has children of his own.", redirect: "What did you wear when you were a baby?"}
+      adapt:
+        see: "Hold up a real loaf of bread when you say that Yosef fed his family."
+        do: "Children pass a pretend loaf around the circle, one to the next."
+        join: "Everyone can do the kindness gesture together without words."
+      extend: "Set up a pretend food store. Children fill bags and bring them to each other."
+      tip: "Teach the word chesed here so children can use it for the rest of the week."
+
+  - card_id: story_1
+    title_en: "A Big Hug"
+    title_he: וַיְחַבֵּק לָהֶם
+    hebrew_keyword: {word: חִבּוּק, translit: chi-BUK, meaning: hug}
+    back:
+      objective: "Yaakov hugs and kisses Yosef's sons"
+      say: |-
+        **Yosef came to visit with his two sons, Menashe and Efraim.** [Two fingers walk]
+        **Yaakov couldn't see well. "Who is here?" he asked.** [Hand above your eyes]
+        **"These are my sons!" said Yosef.**
+        **Yaakov pulled them close, and gave them a kiss and a big hug!** [Hug yourself tight]
+      ask:
+        - {text: "How do you think everyone felt?", type: open}
+        - {text: "Show me your biggest hug, on yourself!", type: nonverbal}
+      hebrew: {word: חִבּוּק, translit: chi-BUK, meaning: hug, gesture: "wrap your arms around yourself"}
+      minutes: 4
+      core: false
+      transition: "Yaakov had something special to give them…"
+      guide_ref: {page: 6}
+    guide:
+      pshat:
+        text: >-
+          Yaakov sees Yosef's sons and asks "Who are these?" (48:8). Yosef brings them close, and Yaakov
+          "kissed them and hugged them" (וַיִּשַּׁק לָהֶם וַיְחַבֵּק לָהֶם, 48:10). He tells Yosef that he never thought he
+          would see him again, and now he sees his children too (48:11). The brothers are drawn as youths because
+          Yaakov calls them ne'arim, youths (48:16), and they were born before the family came to Egypt (48:5).
+        refs: ["Genesis 48:5", "Genesis 48:8-12", "Genesis 48:16"]
+      sages: []
+      hard_questions: []
+      adapt:
+        see: "Use four dolls or blocks for Yaakov, Yosef, Menashe and Efraim, and move them closer together."
+        do: "Children who don't like hugs can hug a pillow or give a wave."
+        join: "Children can take turns asking 'Who is here?' while the class answers with a name."
+      extend: "Play 'Who is here?': one child closes their eyes, a friend says hello, and the child guesses who it is."
+      tip: "Have children hug themselves. Hugging a friend is only for when the friend says yes."
+
+  - card_id: story_2
+    title_en: "The Crossed Hands"
+    title_he: שִׂכֵּל אֶת־יָדָיו
+    hebrew_keyword: {word: יָדַיִם, translit: ya-DA-yim, meaning: hands}
+    back:
+      objective: "Yaakov blesses both of Yosef's sons"
+      say: |-
+        **Menashe was older. Efraim was younger.** [Hand high, hand low]
+        **Yaakov crossed his arms! His right hand went on Efraim, and his left hand on Menashe.** [Cross your arms]
+        **"Father, that's a mistake!" said Yosef.**
+        **"I know, my son, I know," said Yaakov. And he blessed them both!** [Two hands out]
+      ask:
+        - {text: "Why did Yosef think it was a mistake?", type: wh}
+        - {text: "Show me how Yaakov crossed his arms!", type: nonverbal}
+      hebrew: {word: יָדַיִם, translit: ya-DA-yim, meaning: hands, gesture: "cross your arms, palms down"}
+      minutes: 4
+      core: true
+      transition: "Yaakov had more blessings to give…"
+      guide_ref: {page: 7}
+    guide:
+      pshat:
+        text: >-
+          Yosef places Menashe, the firstborn, by Yaakov's right hand. Yaakov crosses his hands (שִׂכֵּל אֶת־יָדָיו,
+          48:14) and puts the right one on Efraim, the younger. Yosef tries to move his father's hand (48:17).
+          Yaakov answers, "I know, my son, I know" (יָדַעְתִּי בְנִי יָדַעְתִּי). Menashe will be great too, and the younger
+          brother will be even greater (48:19). He blesses them both (48:20).
+        refs: ["Genesis 48:13-20"]
+      sages:
+        - {text: "Our Sages teach that Yaakov crossed his hands wisely and on purpose. He knew very well that Menashe was the firstborn.", source: "Rashi on Genesis 48:14"}
+      hard_questions: []
+      adapt:
+        see: "Put a green dot on one hand (Menashe) and a blue dot on the other (Efraim) to match the sashes."
+        do: "Children bless two stuffed animals with crossed arms."
+        join: "Let children say Yaakov's line together: 'I know, my son, I know.'"
+      extend: "Act it out in fours: Yaakov, Yosef, Menashe and Efraim. Then switch parts."
+      tip: "If a child says it isn't fair, answer that both brothers got a blessing. The verses don't say how Menashe felt, so leave it open."
+
+  - card_id: story_3
+    title_en: "A Blessing for Each One"
+    title_he: אִישׁ אֲשֶׁר כְּבִרְכָתוֹ
+    hebrew_keyword: {word: שְׁנֵים עָשָׂר, translit: SHNEYM a-SAR, meaning: twelve}
+    back:
+      objective: "Each of Yaakov's sons gets his own blessing"
+      say: |-
+        **Yaakov had twelve sons! Let's count to twelve!** [Clap 12 times]
+        **He called them all together.** [Wave: come here!]
+        **Then he gave each one his own special blessing.** [Two hands out]
+        **Not one blessing for everybody. A blessing for each one!** [Point around the circle]
+      ask:
+        - {text: "Why give each person a different blessing?", type: open}
+        - {text: "What is special about the friend next to you?", type: open}
+      hebrew: {word: שְׁנֵים עָשָׂר, translit: SHNEYM a-SAR, meaning: twelve, gesture: "show 10 fingers, then 2 more"}
+      minutes: 4
+      core: false
+      transition: "But some of the brothers were worried…"
+      guide_ref: {page: 8}
+    guide:
+      pshat:
+        text: >-
+          Yaakov calls his sons to gather around him (49:1-2) and speaks to each one. The Torah sums it up: "He
+          blessed them, each according to his blessing he blessed them" (אִישׁ אֲשֶׁר כְּבִרְכָתוֹ בֵּרַךְ אֹתָם, 49:28).
+          The words are full of pictures, such as a lion for Yehuda (49:9) and a deer for Naftali (49:21). Some of
+          the words, to Reuven, Shimon and Levi, are hard ones (49:3-7), so the card stays with 49:28.
+        refs: ["Genesis 49:1-28"]
+      sages:
+        - {text: "Our Sages teach that all twelve sons were included in the blessings, even those who heard hard words.", source: "Rashi on Genesis 49:28"}
+      hard_questions: []
+      adapt:
+        see: "Line up twelve blocks and touch one for each clap."
+        do: "Children stamp, tap or nod twelve times instead of clapping."
+        join: "Each child gets a turn to be pointed to while the class says their name."
+      extend: "Make a class blessing chain: one paper link per child, with something special about that child written inside."
+      tip: "Name something true about each child ('You help clean up'), so that nobody gets a blessing that sounds like leftovers."
+
+  - card_id: story_4
+    title_en: "Don't Be Afraid"
+    title_he: אַל־תִּירָאוּ
+    hebrew_keyword: {word: אַל תִּירָאוּ, translit: al ti-RA-u, meaning: "don't be afraid"}
+    back:
+      objective: "Yosef uses kind words to help his brothers"
+      say: |-
+        **Long ago, the brothers had been unkind to Yosef.**
+        **Now they were worried. Was Yosef angry?** [Worried face]
+        **Yosef cried. Then he said, "Don't be afraid! I will take care of you and your children."** [Hand on heart, reach out]
+        **His kind words went right to their hearts.** [Pat your heart]
+      ask:
+        - {text: "How did the brothers feel before? And after?", type: wh}
+        - {text: "What do you say to someone who is worried?", type: open}
+      hebrew: {word: אַל תִּירָאוּ, translit: al ti-RA-u, meaning: "don't be afraid", gesture: "hand on heart, then reach it out"}
+      minutes: 5
+      core: true
+      transition: "We can use kind words too!"
+      guide_ref: {page: 9}
+    guide:
+      pshat:
+        text: >-
+          After Yaakov's death the brothers are afraid that Yosef will pay them back for what they did (50:15). They
+          send a message asking him to pardon them, and Yosef cries (50:17). He tells them twice, "Don't be afraid" (אַל־תִּירָאוּ,
+          50:19 and 50:21). He says Hashem turned it into something good, to keep many people alive (50:20). He
+          promises to feed them and their children, comforts them and speaks to their hearts (50:21). The verses do
+          not say "I forgive you", so the card doesn't either.
+        refs: ["Genesis 50:15-21"]
+      sages:
+        - {text: "Our Sages teach that Yosef chose words that the heart can accept.", source: "Rashi on Genesis 50:21"}
+        - {text: "Our Sages teach that the brothers changed what really happened in their message for the sake of peace: Yaakov had not asked for this.", source: "Rashi on Genesis 50:16"}
+      hard_questions: []
+      adapt:
+        see: "Show a worried face and a calm face, and move a pointer from one to the other."
+        do: "Children start curled up small and slowly uncurl as you say 'Don't be afraid'."
+        join: "The class says 'al tira'u' together as Yosef."
+      extend: "Practice with puppets: one is worried (first day, loud noise, lost toy) and the other finds kind words."
+      tip: "Don't push children to forgive someone on the spot. The lesson is about kind words and caring."
+
+  - card_id: connection_1
+    title_en: Kind Words
+    title_he: מִלִּים טוֹבוֹת
+    back:
+      objective: "Each child shares kind words that help"
+      say: |-
+        **Yosef's brothers were worried, and his kind words helped them.**
+        **Sometimes we feel worried or sad too.** [Hand on heart]
+        **What kind words help YOU feel better?** [Pass the card to whoever is sharing]
+      ask:
+        - {text: "What could you say to a sad friend?", type: open}
+        - {text: "Point to how kind words feel!", type: nonverbal}
+      faces: [sad, scared, calm, happy]
+      minutes: 5
+      core: false
+      transition: "Kind words can be a blessing!"
+      guide_ref: {page: 10}
+    guide:
+      pshat:
+        text: >-
+          Yosef "comforted them and spoke to their hearts" (וַיְנַחֵם אוֹתָם וַיְדַבֵּר עַל־לִבָּם, 50:21). This card
+          moves that idea into the classroom.
+        refs: ["Genesis 50:21"]
+      sages: []
+      hard_questions: []
+      adapt:
+        see: "Offer three picture cards: a friend sitting close, a friend sharing, a friend waving."
+        do: "Children can show a kind action instead of saying words."
+        join: "A child can point to a face on the back, or choose a friend to share for them."
+      extend: "Keep a 'kind words' jar. Add a pom-pom each time someone hears kind words, and count them on Friday."
+      tip: "If a child shares something heavy, say 'Thank you for telling me' and follow up quietly later."
+
+  - card_id: power_word_1
+    title_en: "B'racha · Blessing"
+    title_he: בְּרָכָה
+    back:
+      objective: "Say, show and use the word \"b'racha\""
+      trio:
+        - {big: בְּרָכָה, line1: "b'ra-CHA", line2: blessing}
+        - {big: "✋", line1: gesture, line2: "hands out, palms down"}
+        - {big: "12", line1: "Yaakov's sons", line2: "all got one!"}
+      say: |-
+        **Our Hebrew word is b'racha. It means blessing!** [Hands out, palms down]
+        **A b'racha is a loving wish for good things.**
+        **Yaakov said families would bless their children the way he blessed Efraim and Menashe. And we still do!** [Hands on your own head]
+      ask:
+        - {text: "What good thing would you wish for a friend?", type: open}
+        - {text: "Show me your b'racha hands!", type: nonverbal}
+      minutes: 3
+      core: true
+      transition: "Take a b'racha home this Shabbat!"
+      guide_ref: {page: 11, note: "review: חֶסֶד, יָדַיִם"}
+    guide:
+      pshat:
+        text: >-
+          Yaakov says, "By you Israel will bless" (בְּךָ יְבָרֵךְ יִשְׂרָאֵל), with the words "May God make you like
+          Efraim and like Menashe" (48:20). The word b'racha comes from the same root, and appears in 49:28 as
+          birchato, "his blessing".
+        refs: ["Genesis 48:20", "Genesis 49:28"]
+      sages:
+        - {text: "Our Sages teach that a person who blesses his sons uses these words: 'May God make you like Efraim and like Menashe.' Today many families bless sons and daughters on Friday night. For daughters the custom is to say 'like Sarah, Rivka, Rachel and Leah'.", source: "Rashi on Genesis 48:20; Friday-night custom"}
+      hard_questions: []
+      adapt:
+        see: "Write בְּרָכָה large on the board and point to it each time the class says it."
+        do: "Children can rest their hands on a doll or stuffed animal."
+        join: "Everyone does the gesture together; no words needed."
+      extend: "Each child finishes the sentence 'I wish you…' for one friend. Write the wishes down and send them home."
+      tip: "Families have different customs. Say 'many families', and invite children to share what theirs does."
+
+  - card_id: home_1
+    title_en: "This Week: Vayechi"
+    title_he: וַיְחִי
+    back:
+      objective: "We learned about **kindness**: doing something nice without being asked"
+      shabbat_question:
+        en: "\"What kind words do you love to hear?\""
+        he: "״אֵילוּ מִלִּים טוֹבוֹת אַתֶּם אוֹהֲבִים לִשְׁמֹעַ?״"
+      hebrew: {word: בְּרָכָה, translit: b'ra-CHA, meaning: blessing, gesture: "Ask your child to show you \"b'racha hands\"!"}
+      try_at_home:
+        - {text: "Tell each person at the table one good thing you wish for them.", tag: shabbat-friendly}
+        - {text: "Call or visit someone older who loves you.", tag: before-shabbat}
+      transition: "Shabbat Shalom! · שַׁבָּת שָׁלוֹם"
+    guide:
+      pshat:
+        text: >-
+          In Vayechi, Yaakov blesses his grandsons Efraim and Menashe, and then each of his sons. Yosef comforts his
+          brothers with kind words.
+        refs: ["Genesis 48:8-20", "Genesis 49:28", "Genesis 50:19-21"]
+      sages: []
+      hard_questions: []
+      adapt:
+        see: "Send home a small picture of the crossed hands so families can ask about it."
+        do: "Families can draw their wishes before Shabbat instead of saying them."
+        join: "A child can show b'racha hands at the table without speaking."
+      extend: "Ask families to send in one kind sentence that was said at their Shabbat table."
+      tip: "Send the home card on Friday with the family letter (guide p.15)."

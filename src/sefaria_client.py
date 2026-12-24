@@ -119,6 +119,31 @@ MAX_COMMENTARY_CHARS = 1500
 
 # What to fetch for each parasha. Add a new entry to cache another parasha.
 RESEARCH_PLANS = {
+    "vayechi": {
+        "verses": [
+            "Genesis 47:28-31",  # 17 years in Egypt; "kindness and truth"
+            "Genesis 48:1-2",    # Yosef brings his two sons
+            "Genesis 48:8-12",   # Yaakov kisses and hugs them
+            "Genesis 48:13-20",  # the crossed hands and the blessing
+            "Genesis 49:1-2",    # Yaakov calls all his sons
+            "Genesis 49:28",     # each one his own blessing
+            "Genesis 49:29-33",  # Yaakov's death (teacher guide only)
+            "Genesis 50:1-14",   # mourning and burial (teacher guide only)
+            "Genesis 50:15-21",  # "Don't be afraid"
+            "Genesis 50:22-26",  # Yosef's later years and death (teacher guide only)
+            "Genesis 41:14",     # Yosef shaves (character design)
+            "Genesis 41:42",     # Yosef's linen and gold chain (character design)
+            "Genesis 41:50-52",  # Menashe is the firstborn
+        ],
+        "commentaries": [
+            {"ref": "Rashi on Genesis 47:29", "fetch": True, "note": "Kindness and truth."},
+            {"ref": "Rashi on Genesis 48:14", "fetch": True, "note": "Yaakov crossed his hands on purpose, wisely."},
+            {"ref": "Rashi on Genesis 48:20", "fetch": True, "note": "The words families use to bless their children."},
+            {"ref": "Rashi on Genesis 49:28", "fetch": True, "note": "Each son his own blessing, and all of them together."},
+            {"ref": "Rashi on Genesis 50:16", "fetch": True, "note": "The brothers' message, for the sake of peace."},
+            {"ref": "Rashi on Genesis 50:21", "fetch": True, "note": "Words that reach the heart."},
+        ],
+    },
     "bereshit": {
         "verses": [
             "Genesis 1:1-5",    # Day 1: light

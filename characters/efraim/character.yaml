@@ -1,0 +1,31 @@
+# Efraim, for the Vayechi deck (2026-12-24).
+key: efraim
+name_en: Efraim
+name_he: אֶפְרַיִם
+aliases: [ephraim]
+gender: male
+role: hero
+canonical: false
+version: 1
+identity: identity.png
+identity_version: 2
+visual_anchors:
+  - "the YOUNGER brother: a shorter teenage youth, a head shorter than Menashe, with olive-brown skin"
+  - "no beard; short curly dark brown hair"
+  - "plain white linen head cloth"
+  - "knee-length cream linen tunic with long sleeves over simple trousers, with a wide BLUE sash"
+  - "round cheerful face"
+personality: [cheerful, curious, warm]
+props: []
+signature_poses:
+  - "Looking up with a big smile"
+appears_in: [vayechi]
+source_notes: "The younger (Genesis 48:14). Drawn as a youth because the Torah says נערים (48:16). Design by Claude; Simon asked Claude to pick and will review."
+research:
+  biblical_refs: ["Genesis 41:52", "Genesis 48:1-20"]
+  key_stories:
+    - "Yaakov puts his right hand on Efraim, the younger son"
+  relationships: {Yosef: his father, Yaakov: his grandfather, Menashe: his older brother}
+  emotional_moments:
+    - {event: "Being blessed by Yaakov", emotion: "surprised and happy"}
+  age_appropriate_summary: "Efraim was Yosef's younger son. His grandfather Yaakov gave him a blessing."

@@ -1,0 +1,31 @@
+agent: 02b-sensitivity-reviewer
+deck_id: vayechi
+checklist:
+  - {area: hard_text_policy, item: "The deaths of Yaakov and Yosef are on no card; scripted answers in the guide", status: ok}
+  - {area: hard_text_policy, item: "What the brothers did: only 'they had been unkind long ago'", status: ok}
+  - {area: hard_text_policy, item: "Yaakov's hard words to three sons stay in the guide", status: ok}
+  - {area: modern_orthodox, item: "Modern scenes follow the kippah and modest dress rules; the Friday-night blessing includes sons and daughters", status: ok}
+  - {area: modern_orthodox, item: "Midrash labeled 'Our Sages teach' and only in the guide", status: ok}
+  - {area: child_development, item: "Younger before older can feel unfair: both sons are blessed, and nobody is second best", status: flag, note: "reframe on story_2"}
+  - {area: child_development, item: "A child may have lost a grandparent, or not have one nearby", status: flag, note: "guide tip on spotlight_1"}
+  - {area: child_development, item: "Blessing gestures are done on your own head or in the air, never on another child without asking", status: ok}
+  - {area: text_fidelity, item: "No card says that Yosef 'forgave' his brothers; the verses say he comforted them", status: ok}
+  - {area: text_fidelity, item: "Efraim and Menashe are drawn as youths, not small children (48:16)", status: ok}
+cards:
+  - {card_id: anchor_1, verdict: ok, reason: "a gentle puzzle about hands"}
+  - {card_id: spotlight_1, verdict: reframe, reason: "the verses introduce Yaakov near the end of his life", reframe: "Say he was very old and his eyes were tired. Not sick, not dying."}
+  - {card_id: spotlight_2, verdict: ok, reason: "a kind brother and father"}
+  - {card_id: story_1, verdict: ok, reason: "a hug"}
+  - {card_id: story_2, verdict: reframe, reason: "the younger goes before the older", reframe: "Yosef thinks it is a mistake; Yaakov knows. End with both sons blessed. Don't say Menashe felt bad."}
+  - {card_id: story_3, verdict: reframe, reason: "some of Yaakov's words were hard (49:3-7)", reframe: "Use only 49:28: each son got his own blessing."}
+  - {card_id: story_4, verdict: reframe, reason: "fear of payback after their father's death", reframe: "'The brothers had been unkind to Yosef long ago. Now they were worried.' No death, no revenge, no slavery."}
+  - {card_id: connection_1, verdict: ok, reason: "sharing kind words"}
+  - {card_id: power_word_1, verdict: ok, reason: "a family blessing"}
+  - {card_id: home_1, verdict: ok, reason: "Shabbat-friendly ideas are tagged"}
+if_they_ask:
+  - {card_id: spotlight_1, topic: "Yaakov's death", refs: ["Genesis 49:33", "Genesis 50:13"], q: "Did Yaakov die?", answer: "Yes. Yaakov lived a very long life, and then he died. His family was sad, and they took good care of him and remembered him.", redirect: "What did Yaakov give his family that they could keep forever?"}
+  - {card_id: story_2, topic: "the younger first", refs: ["Genesis 48:19-20"], q: "Why did Efraim get the right hand? Is that fair?", answer: "Yaakov said, 'I know.' He knew something special about each of them, and he blessed them both.", redirect: "What is something special about YOU?"}
+  - {card_id: story_3, topic: "hard words", refs: ["Genesis 49:3-7"], q: "Were all the blessings the same?", answer: "No. Yaakov said something different to each son. He even told some of them to be careful when they are angry.", redirect: "What would you like someone to wish for you?"}
+  - {card_id: story_4, topic: "what the brothers did", refs: ["Genesis 50:15-17"], q: "What did the brothers do to Yosef?", answer: "Long before, they were very unkind to him and he had to go far away from home. They were sorry, and Yosef took care of them.", redirect: "What can we do when we have been unkind?"}
+  - {card_id: story_4, topic: "Yosef's death", refs: ["Genesis 50:22-26"], q: "What happened to Yosef in the end?", answer: "He lived to be 110 and got to know his great-grandchildren. Then he died, and his family remembered him.", redirect: "Who in your family do you love to hear stories about?"}
+checkpoint: {approved: true, decided_by: simon, decided_at: "2026-12-24", notes: "Simon approved the four story cards, Kindness, and keeping both deaths in the guide. Claude wrote the detailed verdicts within that."}

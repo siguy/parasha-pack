@@ -1,0 +1,338 @@
+# Agent 05b: Image QA — Vayechi. Scored by eye against agents/rubrics/image_qa.yaml v1.1 (PASS = no 0 and total >= 20/26).
+# Simon said "you pick, I review" (2026-12-24): picks are decided_by coordinator and still open for Simon to swap.
+# home_1 has no image. Rows: all 9 finals, plus the rejected versions that explain an edit.
+agent: 05b-image-qa
+deck_id: vayechi
+rubric: agents/rubrics/image_qa.yaml
+rubric_version: '1.1'
+images:
+- card_id: anchor_1
+  file: raw/anchor_1.png
+  stage: final
+  scores:
+    title_zone: 2
+    character_match: 2
+    no_text: 2
+    anatomy: 2
+    modesty: 2
+    villain_posture: 2
+    god_as_light: 2
+    period_accuracy: 2
+    diversity: 2
+    emotion_at_8pct: 2
+    style_match: 2
+    text_fidelity: 2
+    simplicity: 2
+  total: 26
+  pass: true
+  flags: []
+  notes: Two olive-brown hands, arms clearly crossed, both youths in tunics; calm wall on top.
+- card_id: spotlight_1
+  file: raw/spotlight_1.png
+  stage: final
+  scores:
+    title_zone: 2
+    character_match: 2
+    no_text: 2
+    anatomy: 2
+    modesty: 2
+    villain_posture: 2
+    god_as_light: 2
+    period_accuracy: 2
+    diversity: 2
+    emotion_at_8pct: 2
+    style_match: 2
+    text_fidelity: 2
+    simplicity: 2
+  total: 26
+  pass: true
+  flags: []
+  notes: Close, waist-up, open arms, tired kind eyes.
+- card_id: spotlight_2
+  file: raw/spotlight_2.png
+  stage: final
+  scores:
+    title_zone: 2
+    character_match: 2
+    no_text: 2
+    anatomy: 2
+    modesty: 2
+    villain_posture: 2
+    god_as_light: 2
+    period_accuracy: 2
+    diversity: 2
+    emotion_at_8pct: 1
+    style_match: 2
+    text_fidelity: 2
+    simplicity: 1
+  total: 24
+  pass: true
+  flags:
+  - small bag and rolled mat on the floor are not needed
+  notes: Kind but mild smile; matches the identity sheet.
+- card_id: story_1
+  file: raw/story_1.png
+  stage: final
+  scores:
+    title_zone: 2
+    character_match: 2
+    no_text: 2
+    anatomy: 2
+    modesty: 2
+    villain_posture: 2
+    god_as_light: 2
+    period_accuracy: 2
+    diversity: 2
+    emotion_at_8pct: 2
+    style_match: 2
+    text_fidelity: 2
+    simplicity: 2
+  total: 26
+  pass: true
+  flags: []
+  notes: Clear group hug; Menashe green, Efraim blue; every arm accounted for.
+- card_id: story_2
+  file: raw/story_2.png
+  stage: final
+  scores:
+    title_zone: 2
+    character_match: 1
+    no_text: 2
+    anatomy: 2
+    modesty: 2
+    villain_posture: 2
+    god_as_light: 2
+    period_accuracy: 2
+    diversity: 2
+    emotion_at_8pct: 1
+    style_match: 2
+    text_fidelity: 2
+    simplicity: 2
+  total: 24
+  pass: true
+  flags:
+  - Yosef looks more puzzled than worried
+  - the grandsons look a little younger than on story_1
+  notes: Two arms, crossed, one hand on each head; Yaakov's right hand on Efraim (blue), as in 48:14.
+- card_id: story_3
+  file: raw/story_3.png
+  stage: final
+  scores:
+    title_zone: 2
+    character_match: 2
+    no_text: 2
+    anatomy: 2
+    modesty: 2
+    villain_posture: 2
+    god_as_light: 2
+    period_accuracy: 2
+    diversity: 2
+    emotion_at_8pct: 2
+    style_match: 2
+    text_fidelity: 2
+    simplicity: 1
+  total: 25
+  pass: true
+  flags:
+  - 'busy by nature: 13 people'
+  notes: 'Counted: exactly 12 sons including Yosef. A crowd on purpose; Yaakov''s hand on one son is the focus.'
+- card_id: story_4
+  file: raw/story_4.png
+  stage: final
+  scores:
+    title_zone: 2
+    character_match: 2
+    no_text: 2
+    anatomy: 2
+    modesty: 2
+    villain_posture: 2
+    god_as_light: 2
+    period_accuracy: 2
+    diversity: 2
+    emotion_at_8pct: 2
+    style_match: 2
+    text_fidelity: 1
+    simplicity: 2
+  total: 25
+  pass: true
+  flags:
+  - shows 5 of the brothers, not all of them
+  notes: Yosef's tear, hand on heart, holds a worried brother's hand.
+- card_id: connection_1
+  file: raw/connection_1.png
+  stage: final
+  scores:
+    title_zone: 2
+    character_match: 2
+    no_text: 2
+    anatomy: 2
+    modesty: 2
+    villain_posture: 2
+    god_as_light: 2
+    period_accuracy: 2
+    diversity: 2
+    emotion_at_8pct: 2
+    style_match: 2
+    text_fidelity: 2
+    simplicity: 2
+  total: 26
+  pass: true
+  flags: []
+  notes: Worried boy comforted by friends; boys wear kippot, girls do not; no writing.
+- card_id: power_word_1
+  file: raw/power_word_1.png
+  stage: final
+  scores:
+    title_zone: 2
+    character_match: 2
+    no_text: 2
+    anatomy: 2
+    modesty: 2
+    villain_posture: 2
+    god_as_light: 2
+    period_accuracy: 2
+    diversity: 2
+    emotion_at_8pct: 2
+    style_match: 2
+    text_fidelity: 2
+    simplicity: 2
+  total: 26
+  pass: true
+  flags: []
+  notes: Father blesses son and daughter; 2 candles, covered challah.
+- card_id: anchor_1
+  file: raw/drafts/anchor_1_final1.png
+  stage: final
+  scores:
+    title_zone: 2
+    character_match: 0
+    no_text: 2
+    anatomy: 2
+    modesty: 0
+    villain_posture: 2
+    god_as_light: 2
+    period_accuracy: 2
+    diversity: 2
+    emotion_at_8pct: 2
+    style_match: 2
+    text_fidelity: 2
+    simplicity: 2
+  total: 22
+  pass: false
+  flags:
+  - bare shoulders
+  - pale hands do not match Yaakov
+  notes: First 2K final.
+- card_id: story_2
+  file: raw/drafts/story_2_final1.png
+  stage: final
+  scores:
+    title_zone: 2
+    character_match: 1
+    no_text: 2
+    anatomy: 2
+    modesty: 2
+    villain_posture: 2
+    god_as_light: 2
+    period_accuracy: 2
+    diversity: 2
+    emotion_at_8pct: 2
+    style_match: 2
+    text_fidelity: 1
+    simplicity: 1
+  total: 23
+  pass: true
+  flags:
+  - grandsons look about 7
+  - rolled mat reads as a scroll
+  notes: First 2K final.
+- card_id: story_2
+  file: raw/drafts/story_2_d2.png
+  stage: draft
+  scores:
+    title_zone: 2
+    character_match: 2
+    no_text: 2
+    anatomy: 0
+    modesty: 2
+    villain_posture: 2
+    god_as_light: 2
+    period_accuracy: 2
+    diversity: 2
+    emotion_at_8pct: 2
+    style_match: 2
+    text_fidelity: 2
+    simplicity: 2
+  total: 24
+  pass: false
+  flags:
+  - Yaakov has four arms
+  notes: Rejected.
+- card_id: connection_1
+  file: raw/drafts/connection_1_final1.png
+  stage: final
+  scores:
+    title_zone: 2
+    character_match: 2
+    no_text: 2
+    anatomy: 2
+    modesty: 2
+    villain_posture: 2
+    god_as_light: 2
+    period_accuracy: 2
+    diversity: 2
+    emotion_at_8pct: 2
+    style_match: 1
+    text_fidelity: 2
+    simplicity: 1
+  total: 24
+  pass: true
+  flags:
+  - bookshelf leans as if falling
+  notes: First 2K final.
+picks:
+- card_id: anchor_1
+  chosen_draft: raw/drafts/anchor_1_d1.png
+  final: raw/anchor_1.png
+  decided_by: coordinator
+  reason: Arms really cross (d2's do not); one --edit-from pass recolored tunics, hands and sleeves
+- card_id: spotlight_1
+  chosen_draft: none (2K made directly from the rewritten prompt)
+  final: raw/spotlight_1.png
+  decided_by: coordinator
+  reason: d1 was full body and too small; the prompt now asks for a close portrait
+- card_id: spotlight_2
+  chosen_draft: raw/drafts/spotlight_2_d1.png
+  final: raw/spotlight_2.png
+  decided_by: coordinator
+  reason: Only draft; matches the identity sheet
+- card_id: story_1
+  chosen_draft: raw/drafts/story_1_d2.png
+  final: raw/story_1.png
+  decided_by: coordinator
+  reason: Closest, warmest hug
+- card_id: story_2
+  chosen_draft: raw/drafts/story_2_d1.png
+  final: raw/story_2.png
+  decided_by: coordinator
+  reason: Two arms and clearly crossed; one --edit-from pass removed the mat and made the grandsons older
+- card_id: story_3
+  chosen_draft: raw/drafts/story_3_d2.png
+  final: raw/story_3.png
+  decided_by: coordinator
+  reason: Exactly 12 sons when counted
+- card_id: story_4
+  chosen_draft: raw/drafts/story_4_d1.png
+  final: raw/story_4.png
+  decided_by: coordinator
+  reason: Yosef's tear and held hand show 50:17-21
+- card_id: connection_1
+  chosen_draft: raw/drafts/connection_1_d1.png
+  final: raw/connection_1.png
+  decided_by: coordinator
+  reason: Only draft; one --edit-from pass straightened the bookshelf; then the sun drawing behind the title was painted over with the flat wall color (Pillow, no API call)
+- card_id: power_word_1
+  chosen_draft: raw/drafts/power_word_1_d1.png
+  final: raw/power_word_1.png
+  decided_by: coordinator
+  reason: Only draft; prompt fixed the mother's hair and sleeves

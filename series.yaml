@@ -127,7 +127,23 @@ parshiyot:
   - {id: vayeshev, name_en: "Vayeshev", name_he: "וַיֵּשֶׁב", type: parasha, book: Genesis, status: planned, middah: TBD, power_word: TBD, characters: [], sensitivities: [], notes: ""}
   - {id: miketz, name_en: "Miketz", name_he: "מִקֵּץ", type: parasha, book: Genesis, status: planned, middah: TBD, power_word: TBD, characters: [], sensitivities: [], notes: ""}
   - {id: vayigash, name_en: "Vayigash", name_he: "וַיִּגַּשׁ", type: parasha, book: Genesis, status: planned, middah: TBD, power_word: TBD, characters: [], sensitivities: [], notes: ""}
-  - {id: vayechi, name_en: "Vayechi", name_he: "וַיְחִי", type: parasha, book: Genesis, status: planned, middah: TBD, power_word: TBD, characters: [], sensitivities: [], notes: ""}
+  - id: vayechi
+    name_en: Vayechi
+    name_he: וַיְחִי
+    type: parasha
+    book: Genesis
+    status: in_progress
+    middah: Kindness
+    power_word: {he: בְּרָכָה, translit: b'ra-CHA, en: blessing}
+    characters: [yaakov, yosef, efraim, menashe]
+    sensitivities:
+      - "Yaakov's death and burial (Genesis 49:29-50:14): teacher guide only"
+      - "Yosef's death (Genesis 50:24-26): teacher guide only"
+      - "Yaakov's hard words to Reuven, Shimon and Levi (Genesis 49:3-7): teacher guide only"
+      - "What the brothers did to Yosef: 'they had been unkind long ago', no pit and no selling on a card"
+      - "The verses never say Yosef 'forgave' them: say he comforted them and spoke kindly (50:21)"
+      - "Yaakov puts the younger first: every child is blessed, nobody is second best"
+    notes: "Middah chosen by Simon 2026-12-24. Last parasha of Genesis."
   # --- Exodus ---
   - {id: shemot, name_en: "Shemot", name_he: "שְׁמוֹת", type: parasha, book: Exodus, status: planned, middah: TBD, power_word: TBD, characters: [], sensitivities: [], notes: ""}
   - {id: vaera, name_en: "Vaera", name_he: "וָאֵרָא", type: parasha, book: Exodus, status: planned, middah: TBD, power_word: TBD, characters: [], sensitivities: [], notes: ""}
