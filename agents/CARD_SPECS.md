@@ -9,206 +9,87 @@ For agent responsibilities, see [definitions/](definitions/).
 
 ## Card Types
 
-### Core Types (All Decks)
-
-| Type | Purpose | Energy | Border | Icon |
-|------|---------|--------|--------|------|
-| **Anchor** | Emotional entry point, deck theme | Calm | Deck theme | Crown/Symbol |
-| **Spotlight** | Character introduction | Medium | Gold `#D4A84B` | Star |
-| **Story** | Narrative moments + roleplay | Varies | Red `#FF4136` | Lightning |
-| **Connection** | "Have you ever..." discussion | Calm | Blue `#0074D9` | Heart |
-| **Power Word** | Hebrew vocabulary | Calm | Green `#2ECC40` | Book |
-
-### Holiday-Only Type
-
-| Type | Purpose | Energy | Border | Icon |
-|------|---------|--------|--------|------|
-| **Tradition** | Ritual practice + participation | Calm | Gold/Amber `#D4A84B` | Sparkle |
+| Type | Purpose | Energy |
+|------|---------|--------|
+| **Anchor** | Emotional entry point, deck theme | Calm |
+| **Spotlight** | Character introduction | Medium |
+| **Story** | Narrative moments + gestures | Varies |
+| **Connection** | "Have you ever..." discussion | Calm |
+| **Power Word** | Hebrew vocabulary | Calm |
+| **Home** | Shabbat-table question for families | Calm |
+| **Tradition** (holiday decks only) | Ritual practice + participation | Calm |
 
 ---
 
-## Card Counts
+## Card Counts (decision D1)
 
-| Card Type | Parasha (8-11 total) | Holiday (12-16 total) |
-|-----------|---------------------|----------------------|
-| Anchor | 1 | 1 |
-| Spotlight | 0-2 | 2-4 |
-| Story | 3-4 | 5-6 |
-| Connection | 2-3 | 2-3 |
-| Tradition | — | 1-2 |
-| Power Word | 0-1 | 0-1 |
+| Card Type | Standard (10 cards) | Holiday (12 cards) | Sequence (6 + N) |
+|-----------|---------------------|--------------------|------------------|
+| Anchor | 1 | 1 | 1 |
+| Spotlight | 2 | 2 | 2 |
+| Story | 4 | 3 | N (one per item, max ~10) |
+| Tradition | — | 3 | — (3 on a holiday) |
+| Connection | 1 | 1 | 1 |
+| Power Word | 1 | 1 | 1 |
+| Home | 1 | 1 | 1 |
+
+A holiday deck swaps one story card for three tradition cards. The home card is part of the count.
+
+**Sequence decks** (`deck_pattern: sequence`, `story_cards: N` in `series.yaml`): when the text itself
+is a numbered list (the 7 days of creation, the Ten Commandments, the Mishkan items), each item gets its
+own story card, numbered in text order (`sequence_number`). Bereshit is the first: 13 cards, Days 1–7 as
+story_1..story_7. Each day's back adds one gesture and ends with a recap chant; each day's picture makes
+that day's new creation the hero. Guide pages after the story pages move down by N − 4
+(`src/deck_pattern.py`); the card backs' `Guide p.N` must match.
+
+`src/assemble_deck.py` fails if the total is wrong for the pattern and warns if the mix differs;
+`src/validate_deck.py` checks the counts and the guide pages.
+
+**Text fidelity:** story cards cite `text_ref` (the verses they show) and carry `key_hebrew` (the exact
+phrase from the research cache, with nikud), both from the Torah Scholar's text map. A card shows only
+what its verses say (`in_text`); `exclude` lists what must stay out of the picture.
 
 ---
 
-## Card Structure by Type
+## Writing Rules by Type
 
-### Anchor Card
+Every card has the same shape (`schemas/deck.v3.schema.json`): teacher text lives in `back`, booklet text in
+`guide`. See "Card Back Structure" below.
 
-```
-┌─────────────────────────────────────────┐
-│      [HEBREW TITLE]                     │  ← Large, centered
-│      [English Title]                    │
-│                                         │
-│         CENTRAL SYMBOL                  │  ← Main illustration
-│         (full bleed artwork)            │
-│                                         │
-│   "[Emotional hook text]"               │  ← Bottom text zone
-└─────────────────────────────────────────┘
-  ↑ Theme border color
-```
+**Spotlight:** a villain card also gives the teaching moment (what we learn from the bad choice).
 
-**Required fields:** `title_en`, `title_he`, `emotional_hook_en/he`, `symbol_description`, `border_color`
-
-### Spotlight Card
-
-```
-┌─────────────────────────────────────────┐
-│ ★ [CHARACTER NAME]          [EMOTION]   │  ← Gold title bar
-│   [Hebrew Name]             [Hebrew]    │
-├─────────────────────────────────────────┤
-│                                         │
-│         CHARACTER PORTRAIT              │  ← 60% of card
-│         (waist up, clear emotion)       │
-│                                         │
-├─────────────────────────────────────────┤
-│  [2-3 sentence character description]   │  ← Cream background
-│                                         │
-│  [Teaching moment - for villains only]  │
-└─────────────────────────────────────────┘
-```
-
-**Required fields:** `character_name_en/he`, `emotion_label_en/he`, `character_description_en/he`
-**Villain cards add:** `portrayal: "misguided"`, `teaching_moment_en/he`
-
-### Story Card
-
-```
-┌─────────────────────────────────────────┐
-│ ⚡ [ENGLISH TITLE]                  #[N] │  ← Red title bar
-│    [HEBREW TITLE]                       │
-├─────────────────────────────────────────┤
-│                                         │
-│           ILLUSTRATION                  │  ← 60% of card
-│           (scene with characters)       │
-│                        ┌───────────┐    │
-│                        │ [HEBREW]  │    │  ← Keyword badge
-│                        │ [English] │    │
-│                        └───────────┘    │
-├─────────────────────────────────────────┤
-│  [Story description - 2-3 sentences]    │  ← Cream background
-│                                         │
-│  ★ Act it out: [Roleplay prompt]        │  ← Gender-neutral!
-└─────────────────────────────────────────┘
-```
-
-**Required fields:** `title_en/he`, `sequence_number`, `hebrew_key_word`, `description_en/he`, `roleplay_prompt`
-
-**Roleplay rules:**
+**Story** (actions go in `[cue]` chips):
 - Must be gender-neutral ("give a royal wave" not "wave like a queen")
-- Physical and doable in classroom
-- Connected to emotional content
+- Physical and doable in a classroom
+- Connected to the emotional content
 
-### Connection Card
-
-```
-┌─────────────────────────────────────────┐
-│      [ENGLISH TITLE]                    │  ← Blue title bar
-│      [HEBREW TITLE]                     │
-├─────────────────────────────────────────┤
-│         ILLUSTRATION                    │  ← 35% (smaller)
-│         (children thinking/sharing)     │
-├─────────────────────────────────────────┤
-│  😊    😢    😨    😮                   │  ← Feeling faces
-│ [HE]  [HE]  [HE]  [HE]                  │
-├─────────────────────────────────────────┤
-│ ┌─────┐ ┌─────┐ ┌─────┐                 │  ← Question bubbles
-│ │[Q1] │ │[Q2] │ │[Q3] │                 │    NO "Question 1:" labels
-│ └─────┘ └─────┘ └─────┘                 │
-├─────────────────────────────────────────┤
-│   Torah Talk: [instruction]             │
-└─────────────────────────────────────────┘
-```
-
-**Required fields:** `title_en/he`, `questions[]`, `feeling_faces[]`, `torah_talk_instruction`
-
-**Question rules:**
-- NO "Question 1:", "Question 2:" prefixes
+**Connection** (questions):
 - Open-ended, not yes/no
-- Mix: personal, empathy, action types
+- No "Question 1:" labels
 
-### Tradition Card (Holiday Only)
-
-```
-┌─────────────────────────────────────────┐
-│      [ENGLISH TITLE]                    │  ← Gold/amber title bar
-│      [HEBREW TITLE]                     │
-├─────────────────────────────────────────┤
-│         ILLUSTRATION                    │  ← 50% of card
-│         (community doing practice)      │    Warm, golden lighting
-├─────────────────────────────────────────┤
-│ ┌─────────────────────────────────────┐ │
-│ │ "[Story connection - why we do]"    │ │  ← Story connection box
-│ └─────────────────────────────────────┘ │
-├─────────────────────────────────────────┤
-│ "[Practice description - what we do]"   │
-│                                         │
-│ ✨ "[Child action invitation]"          │  ← Sparkle, NOT star
-└─────────────────────────────────────────┘
-│   [HEBREW TERM]  •  [meaning]           │
-└─────────────────────────────────────────┘
-```
-
-**Required fields:** `title_en/he`, `story_connection_en/he`, `practice_description_en/he`, `child_action_en/he`, `hebrew_term`, `hebrew_term_meaning`
-
-**Tradition card rules:**
-- Calm energy (NOT "Act it out!" style)
+**Tradition:**
+- Calm energy (no high-energy roleplay prompts)
 - Invitation format ("Can you...?" not commands)
-- Always placed at END of deck, after narrative
+- Always placed at the END of the deck, after the narrative
 - Generic characters in illustrations unless story characters are doing the tradition
 
-### Power Word Card
-
-```
-┌─────────────────────────────────────────┐
-│         [LARGE HEBREW WORD]             │  ← With nikud
-│              [meaning]                  │
-├─────────────────────────────────────────┤
-│         ILLUSTRATION                    │  ← Concept visualization
-│         (child demonstrating word)      │
-├─────────────────────────────────────────┤
-│   "[Kid-friendly explanation]"          │
-│                                         │
-│   "[Example sentence]"                  │
-└─────────────────────────────────────────┘
-  ↑ Green border
-```
-
-**Required fields:** `hebrew_word`, `hebrew_word_nikud`, `english_meaning`, `example_sentence_en/he`, `kid_friendly_explanation_en/he`
-
 ---
 
-## Session Flow
+## Session Flow (5-day week)
 
-### Parasha (1 session, 15 min)
+Each deck is taught across a week of short circle times (`week_plan` in deck.json, 5 days, 1–3 cards a
+day, home card on day 5). Cards marked **★ core** alone make a complete ~15-minute lesson when time is short.
 
 ```
-[Anchor] → [Spotlight] → [Story 1-2] → [Connection] → (optional)
+Day 1: Anchor + Story 1 → Day 2: Story 2 + Spotlight → Day 3: Spotlight + Story 4
+→ Day 4: Connection → Day 5: Story 3 / Power Word + Home
+
+Sequence deck (Bereshit): Day 1: Anchor + Days 1–2 → Day 2: Days 3–4 → Day 3: Days 5–6 + Adam
+→ Day 4: Chava + Connection → Day 5: Day 7 Shabbat + טוֹב + Home
 ```
 
-**Core (10-12 min):** Anchor + Spotlight + 2 Story + 1 Connection = 5 cards
-
-### Holiday (2+ sessions, 15 min each)
-
-| Session | Cards | Focus |
-|---------|-------|-------|
-| 1 | Anchor + Spotlights + Story 1-3 | Meet characters, begin narrative |
-| 2 | Story 4-6 + Connection + Tradition | Complete story, reflect, practice |
-
-**Energy arc:**
-```
-Session 1: Calm → Meet heroes → Rising action
-Session 2: Climax → Resolution → Reflection → Traditions (calm close)
-```
+**Energy arc:** calm hook → rising story → reflect (connection) → close (power word) → home.
+Holiday decks put the tradition cards after the story, calm and inviting.
 
 ---
 
@@ -247,54 +128,54 @@ Antagonists are **misguided**, not scary:
 
 ---
 
-## JSON Schema Reference
+## Card Back Structure (SAY / ASK / HEBREW)
 
-See [/decks/CLAUDE.md](../decks/CLAUDE.md) for full JSON examples of each card type.
+Design: `docs/mockups/bereshit-v3.html`. One `CardBack` component renders every type.
+The teacher reads the back top to bottom:
 
----
+| Part | Shows | Source field (`back.*`) | Budget |
+|------|-------|-------------------------|--------|
+| **Header** | type icon + label ("Story 1"), "~5 min", ★ CORE | `minutes`, `core` | |
+| **Title** | English title + Hebrew | card `title_en`, `title_he` (or `back.title_he`) | |
+| **Goal** | 🎯 objective + the deck value pill | `objective`, deck `value.en` | **≤10 words** |
+| **SAY** | what to read aloud. **Bold** = say it; ▸ chips = do it | `say` (`**bold**`, `[cue]`, newline) | **≤50 words** |
+| **ASK** | ? questions, ✋ for answers without words | `ask[] {text, type}` | **≤2 questions, ≤12 words each** |
+| **HEBREW** | word · translit · "meaning" + ✋ gesture | `hebrew {word, translit, meaning, note?, gesture}` | |
+| **Footer** | ▸ transition (left), Guide p.N (right) | `transition`, `guide_ref {page, note?}` | |
 
-## Card Back Structure (SAY / DO / ASK / TIP)
+`ask[].type` is one of `recall`, `wh`, `open`, `distancing`, `nonverbal`.
 
-Every card back follows a consistent 4-section layout for teacher usability:
+### Sections by Card Type
 
-| Section | Label | Purpose | Space |
-|---------|-------|---------|-------|
-| **SAY THIS** | White bg | Teacher script — what to read aloud | ~35% |
-| **DO THIS** | Tinted bg | Activity or action for the moment | ~20% |
-| **ASK THIS** | Light blue tint | Discussion prompts (2 open-ended questions) | ~25% |
-| **TIP** | Light amber tint | 1 actionable teacher tip | ~15% |
+| Card Type | Sections (top to bottom) |
+|-----------|--------------------------|
+| **Anchor** | SAY, ASK, THIS WEEK strip (deck `week_plan`) |
+| **Spotlight** | SAY, ASK, HEBREW |
+| **Story** | SAY, ASK, HEBREW |
+| **Connection** | SAY, ASK, feeling faces (`back.faces`, drawn SVG, max 4) |
+| **Tradition** | SAY, ASK, HEBREW |
+| **Power Word** | trio boxes (`back.trio`, exactly 3), SAY, ASK |
+| **Home** | AT THE SHABBAT TABLE, ASK (`shabbat_question` EN + HE), HEBREW, TRY AT HOME (`try_at_home`, tagged Shabbat-friendly / before Shabbat) |
 
-Plus a compact title line at top and a transition line footer.
+Everything else (background, Sages, hard questions, adaptations, extensions, tips) goes in
+`card.guide` and is printed in the teacher guide booklet, not on the card.
 
-### Section Mapping by Card Type
+### Colors and Icons
 
-| Card Type | SAY THIS | DO THIS | ASK THIS | TIP |
-|-----------|----------|---------|----------|-----|
-| **Anchor** | `teacher_script` | `emotional_hook_en` (read aloud) | `discussion_prompts` | `teacher_tip` |
-| **Spotlight** | `teacher_script` | emotion expression + `teaching_moment_en` | `discussion_prompts` | `teacher_tip` |
-| **Story** | `teacher_script` | `roleplay_prompt` | `discussion_prompts` | `teacher_tip` |
-| **Connection** | `torah_talk_instruction` | feeling_faces (emoji grid) | `questions[]` (EN only) | `teacher_tip` |
-| **Tradition** | `teacher_script` | `child_action_en` | `discussion_prompts` | `teacher_tip` |
-| **Power Word** | `teacher_script` | `pronunciation_guide` | `discussion_prompts` | `teacher_tip` |
+Every type color passes WCAG AA (≥4.5:1) with white and on the cream back. Each type also has its
+own icon so color is never the only cue. Source: `card-designer/lib/cardTypes.ts`.
 
-### Required Fields (All Cards)
+| Type | Color | Icon |
+|------|-------|------|
+| Anchor | `#5B2D8E` | crown |
+| Spotlight | `#7E601A` | star |
+| Story | `#B83227` | open book |
+| Connection | `#1F5FA8` | heart |
+| Tradition | `#0E7470` | candle |
+| Power Word | `#2D7A3A` | speech bubble |
+| Home | `#A84B16` | house |
 
-- `teacher_tip` — 1 actionable sentence of classroom management or pedagogy advice
-- `transition_line` — thematic bridge displayed in footer, works in any card order
-
-### Required Fields (Per Type)
-
-- **All except Connection:** `discussion_prompts` — array of 2 open-ended questions
-- **Power Word only:** `pronunciation_guide` — syllable breakdown + "Rhymes with" hint
-
-### Design Tokens
-
-- SAY: white background, largest section, `text-lg` font
-- DO: `${borderColor}10` tint background, `text-base` font
-- ASK: light blue tint `#0074d915`, `text-base` font
-- TIP: light amber tint `#f59e0b15`, `text-base` font
-- Each section has a 4px left border accent in the card's border color
-- Transition line: small italic centered text in footer bar
+Long text is never clipped silently: the export guard fails when a back's text doesn't fit (shorten it, don't shrink the font).
 
 ---
 
@@ -310,8 +191,12 @@ AI generates scene-only images. Card Designer (React) renders text overlays and 
 
 | File | Size | Purpose |
 |------|------|---------|
-| `raw/{card_id}.png` | 1500x2100 | Scene-only AI image (no text) |
-| `images/{card_id}.png` | 1500x2100 | Card front with text overlay |
-| `backs/{card_id}_back.png` | 1500x2100 | Teacher card back (5x7 @ 300 DPI) |
+| `raw/{card_id}.png` | 3:4 | Scene-only AI image (no text) |
+| `images/{card_id}.png` | 2375x3125 | Card front, letter @ 300 DPI (5x7: `images/5x7/`, 1500x2100) |
+| `backs/{card_id}_back.png` | 2375x3125 | Teacher card back, letter @ 300 DPI (5x7: `backs/5x7/`) |
+| `print/{deck}-{format}.pdf` | letter / 5x7 pages | Duplex print PDF, front1, back1, front2… |
 
-See [/decks/CLAUDE.md](../decks/CLAUDE.md) for full JSON examples of each card type.
+Default card = **8.5×11 letter** (one sheet per card, duplex, 0.3" white margin). Optional
+**5×7 vendor** target: 5.25×7.25" with 0.125" bleed and a 0.25" safe zone.
+
+See [/decks/CLAUDE.md](../decks/CLAUDE.md) for a full JSON example.

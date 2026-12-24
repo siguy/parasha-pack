@@ -1,0 +1,31 @@
+=== REFERENCE IMAGES ===
+Image 1 = the image to edit: keep its exact composition, camera, framing and art style
+Image 2 = Yaakov identity sheet — match face, hair, clothing exactly
+Image 3 = Yosef identity sheet — match face, hair, clothing exactly
+Image 4 = Efraim identity sheet — match face, hair, clothing exactly
+Image 5 = Menashe identity sheet — match face, hair, clothing exactly
+
+=== EDIT ===
+Edit Image 1. Keep the exact same composition, camera position, framing, horizon line and art style: every element that is not mentioned below stays exactly where and how it is.
+Only change:
+1. Remove the rolled-up mat on the floor at the right completely; show plain stone floor there. 2. Make the two kneeling grandsons look older: slim teenage youths about 15 years old with longer faces, not small children. The one on the left (green sash) has straight black hair and is a little taller; the one on the right (blue sash) has curly dark brown hair. They stay kneeling in the same places with Yaakov's same two crossed arms and two hands resting on their head cloths.
+
+=== CHARACTER ANCHORS (locked, always keep) ===
+- YAAKOV: very old man, gentle and wise, with warm olive-brown skin and soft wrinkles; long full white beard and white eyebrows; soft, sleepy, half-closed kind eyes that see poorly because he is old; deep blue cloth head wrap covering his hair; long cream wool robe, full coverage, long sleeves, with a wide deep blue sash; warm, loving smile
+- YOSEF: grown man in his fifties with olive-brown skin, tall and strong; clean-shaven, no beard and no moustache; short dark hair with a little grey at the sides, under a plain white linen head cloth with a thin gold band; long white linen robe, full coverage, long sleeves, with a wide red sash; one simple round gold necklace; kind, caring eyes and a calm smile
+- EFRAIM: the YOUNGER brother: a shorter teenage youth, a head shorter than Menashe, with olive-brown skin; no beard; short curly dark brown hair; plain white linen head cloth; knee-length cream linen tunic with long sleeves over simple trousers, with a wide BLUE sash; round cheerful face
+- MENASHE: the OLDER brother: a tall teenage youth, clearly taller than Efraim, with olive-brown skin; no beard; straight short black hair; plain white linen head cloth; knee-length cream linen tunic with long sleeves over simple trousers, with a wide GREEN sash; friendly, thoughtful face
+
+=== SAFETY RULES ===
+- NEVER depict God in human form - use light rays, clouds, or hands from above
+- No graphic violence or death
+- No scary monsters
+- All characters dressed modestly
+- Friendly, approachable expressions on all characters
+- Age-appropriate content for 4-6 year olds
+- Villains look misguided, sulky, or comic, never scary: no pointing, no snarling, no menacing poses
+
+=== CRITICAL RULES ===
+DO NOT include any border, frame, or rounded corners in the image.
+DO NOT render any text, titles, labels, Hebrew letters, or words anywhere in the image.
+The image should be PURELY visual — all text and borders are added separately by software.

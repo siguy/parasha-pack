@@ -1,0 +1,35 @@
+# Yaakov, for the Vayechi deck (2026-12-24).
+key: yaakov
+name_en: Yaakov
+name_he: יַעֲקֹב
+aliases: [jacob, yisrael, israel]
+gender: male
+role: hero
+canonical: false
+version: 1
+identity: identity.png
+identity_version: 2
+visual_anchors:
+  - "very old man, gentle and wise, with warm olive-brown skin and soft wrinkles"
+  - "long full white beard and white eyebrows"
+  - "soft, sleepy, half-closed kind eyes that see poorly because he is old"
+  - "deep blue cloth head wrap covering his hair"
+  - "long cream wool robe, full coverage, long sleeves, with a wide deep blue sash"
+  - "warm, loving smile"
+personality: [loving, wise, gentle, patient]
+props: []
+signature_poses:
+  - "Arms open wide for a hug"
+  - "Both hands resting on two heads"
+appears_in: [vayechi]
+source_notes: "White beard and head wrap are artistic choices; old age and weak eyes are from Genesis 48:10. Design by Claude; Simon asked Claude to pick and will review."
+research:
+  biblical_refs: ["Genesis 47:28-31", "Genesis 48:1-20", "Genesis 49:28"]
+  key_stories:
+    - "Hugs and kisses Yosef's sons"
+    - "Crosses his hands to bless Efraim and Menashe"
+    - "Blesses each of his sons"
+  relationships: {Yosef: his son, Efraim: his grandson, Menashe: his grandson}
+  emotional_moments:
+    - {event: "Seeing his grandsons", emotion: "loving and grateful"}
+  age_appropriate_summary: "Yaakov was a very old grandfather. He hugged his grandsons and gave each one a blessing."

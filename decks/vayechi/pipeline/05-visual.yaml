@@ -1,0 +1,106 @@
+agent: 05-visual-director
+deck_id: vayechi
+palette: ["#1F4E8C", "#C8963E", "#B5402F", "#4F8A4C", "#FFF3D9"]
+web_theme: {primary: "#1F4E8C", secondary: "#B5402F", accent: "#C8963E", wash: "#FFF8EA"}
+new_characters: []
+cards:
+  - card_id: anchor_1
+    text_ref: "Genesis 48:14"
+    characters_in_scene: []
+    exclude: ["light beams, sparkles or magic coming from the hands", "faces", "more than two hands", "bare shoulders or bare backs"]
+    image_prompt: |
+      Close-up of a very old grandfather's two gentle, wrinkled olive-brown hands with long cream sleeves. His forearms cross
+      over each other in a clear X shape. One hand rests softly on the head of a youth in a plain white head
+      cloth on the left, the other hand rests on the head of a second youth in a plain white head cloth on the
+      right. The two youths are seen from behind, only the backs of their heads and shoulders; both wear cream
+      linen tunics that fully cover their necks, shoulders and backs, and have olive-brown skin and short dark hair. The crossed arms
+      are large and central. Quiet, warm and a little mysterious.
+
+  - card_id: spotlight_1
+    text_ref: "Genesis 47:28-48:10"
+    characters_in_scene: [yaakov]
+    exclude: ["walking stick", "other people"]
+    image_prompt: |
+      A close portrait of Yaakov from the waist up, large in the picture, sitting at home, smiling lovingly with soft, half-closed tired eyes. Both his
+      arms are open wide, ready for a hug. Warm golden daylight from a small window behind him.
+
+  - card_id: spotlight_2
+    text_ref: "Genesis 50:19-21"
+    characters_in_scene: [yosef]
+    exclude: ["colorful striped coat", "crown or throne", "beard", "other people"]
+    image_prompt: |
+      Yosef smiles kindly, one hand resting on his heart and the other hand reaching out, open, toward the
+      viewer. Beside him a simple basket of round loaves of bread. A calm, caring feeling.
+
+  - card_id: story_1
+    text_ref: "Genesis 48:8-12"
+    continuity_ref: spotlight_1
+    characters_in_scene: [yaakov, yosef, efraim, menashe]
+    exclude: ["small children or babies", "gifts or food", "any other people"]
+    image_prompt: |
+      One big, warm family hug. Yaakov sits on the edge of his low wooden bed with his arms wrapped around his two
+      grandsons, holding them close, his eyes closed with joy. Menashe (green sash, taller) is on one side and
+      Efraim (blue sash, shorter) is on the other, both smiling and hugging him back. Yosef stands just behind
+      them, hands together at his heart, smiling. Exactly four people.
+
+  - card_id: story_2
+    text_ref: "Genesis 48:13-20"
+    continuity_ref: story_1
+    characters_in_scene: [yaakov, yosef, efraim, menashe]
+    exclude: ["oil lamp, rolled mat or anything lying on the mat", "a third or fourth arm or hand on Yaakov", "light beams or magic from the hands", "anyone sad, jealous or angry", "any other people"]
+    image_prompt: |
+      Yaakov sits on his low wooden bed in the centre, facing the viewer. His two grandsons KNEEL on the mat right
+      in front of him, close together, facing the viewer, so their heads are at the height of his belt: Menashe
+      (green sash, taller) on the LEFT side of the picture, Efraim (blue sash, shorter) on the RIGHT side of the picture.
+      Yaakov has only TWO arms. He stretches both arms DOWN and they cross over each other in a big X in front of
+      his lap. The palm of one hand lies flat on top of Efraim's head cloth, and the palm of the other hand lies flat on
+      top of Menashe's head cloth. Both hands are touching heads; no hand is in the air or on a shoulder. Yaakov smiles,
+      calm and sure; both grandsons smile. Yosef stands behind at the side with raised eyebrows and one open hand,
+      surprised. Exactly four people. The big X of the crossed arms is the hero of the picture.
+
+  - card_id: story_3
+    text_ref: "Genesis 49:28"
+    continuity_ref: spotlight_1
+    characters_in_scene: [yaakov, yosef]
+    exclude: ["lions, wolves, deer or any animals", "flags, stones or symbols", "scrolls or writing", "women or children"]
+    image_prompt: |
+      Yaakov sits on his low wooden bed in the centre, one hand resting gently on the head of a grown, bearded son
+      who kneels in front of him, smiling. All around the bed, close together like a family photo, stand and sit
+      Yaakov's other grown sons, in simple robes, each robe a different plain color, all with short dark beards and
+      happy, listening faces. Yosef (clean-shaven, white linen, red sash) stands among them. There are exactly
+      TWELVE sons in all: the one kneeling, Yosef, and ten more. With Yaakov that makes thirteen people. Count carefully.
+
+  - card_id: story_4
+    text_ref: "Genesis 50:15-21"
+    characters_in_scene: [yosef]
+    exclude: ["Yaakov or any old man with a white beard", "throne or crown", "anyone angry", "bed", "dark or stormy mood"]
+    image_prompt: |
+      Yosef bends down with a kind smile and a small happy tear on his cheek, one hand on his heart and the other
+      hand holding the hand of a brother who is kneeling, helping him up. Four more grown brothers with short dark
+      beards and simple colored robes kneel close behind; their worried faces are turning into relieved
+      smiles. A bright, simple room with warm light. Exactly six people: Yosef and five brothers.
+
+  - card_id: connection_1
+    characters_in_scene: []
+    exclude: ["posters, papers or labels with lines or writing"]
+    image_prompt: |
+      A circle of five children on a colorful classroom rug. In the middle of the group a boy with a worried little
+      face is being comforted: a girl sits close beside him and talks to him gently with her hand on her heart,
+      and another boy offers him a teddy bear. The last two children listen with kind, caring faces. He is starting to
+      smile. Everyone is close together and nobody is alone.
+
+  - card_id: power_word_1
+    text_ref: "Genesis 48:20"
+    style_plate: classroom
+    characters_in_scene: []
+    exclude: ["scrolls, books or any writing", "more than two candles", "ancient clothes"]
+    image_prompt: |
+      Friday evening in a modern Jewish home. A father rests one hand gently on the head of his son and the other hand on
+      the head of his daughter, blessing them both; the children look up and smile. The mother stands beside them
+      smiling; she has long, full, dark curly hair down to her shoulders and a modest long-sleeved dress. Behind them a table with a white cloth, two lit Shabbat candles in simple silver candlesticks and a
+      covered challah. Exactly four people. Loving, calm and glowing.
+
+  - card_id: home_1
+    characters_in_scene: []
+    image_prompt: |
+      No art: the home card front is drawn by the Card Designer. Never generated.

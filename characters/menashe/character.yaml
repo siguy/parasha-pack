@@ -1,0 +1,31 @@
+# Menashe, for the Vayechi deck (2026-12-24).
+key: menashe
+name_en: Menashe
+name_he: מְנַשֶּׁה
+aliases: [manasseh]
+gender: male
+role: hero
+canonical: false
+version: 1
+identity: identity.png
+identity_version: 2
+visual_anchors:
+  - "the OLDER brother: a tall teenage youth, clearly taller than Efraim, with olive-brown skin"
+  - "no beard; straight short black hair"
+  - "plain white linen head cloth"
+  - "knee-length cream linen tunic with long sleeves over simple trousers, with a wide GREEN sash"
+  - "friendly, thoughtful face"
+personality: [thoughtful, friendly, calm]
+props: []
+signature_poses:
+  - "Standing tall with a small smile"
+appears_in: [vayechi]
+source_notes: "The firstborn (Genesis 41:51, 48:14). Drawn as a youth because the Torah says נערים (48:16). Design by Claude; Simon asked Claude to pick and will review."
+research:
+  biblical_refs: ["Genesis 41:51", "Genesis 48:1-20"]
+  key_stories:
+    - "Blessed by his grandfather Yaakov together with Efraim"
+  relationships: {Yosef: his father, Yaakov: his grandfather, Efraim: his younger brother}
+  emotional_moments:
+    - {event: "Being blessed by Yaakov", emotion: "happy"}
+  age_appropriate_summary: "Menashe was Yosef's older son. His grandfather Yaakov gave him a blessing."

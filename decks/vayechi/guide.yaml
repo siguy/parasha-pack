@@ -1,0 +1,29 @@
+# Vayechi teacher guide booklet: the few things that are ONLY in the booklet (see decks/bereshit/guide.yaml).
+# Everything else comes from deck.json, pipeline/01-research.yaml and pipeline/02b-sensitivity.yaml.
+
+deck_id: vayechi
+
+how_to_use:
+  - "Each card has a picture on the front and a teacher script on the back. This booklet has one page per card with the background: what the Torah says, what our Sages teach, and what to say if children ask hard questions."
+  - "On the card backs, **bold words are what you SAY**, and [words in brackets are what you DO]."
+  - "Use the week plan (p.2), Monday to Friday, ending on Friday with Shabbat and the home card."
+  - "Cards marked core are the must-do cards. The others are for when you have time."
+  - "Yaakov and Yosef both die in this parasha. The cards don't mention it. If a child asks, use the short scripts in \"If they ask\"."
+
+script_example: "**But he had so much love to give!** [Hug yourself]"   # shown on the cover
+
+family_letter:
+  intro: "how a very old grandfather blessed his whole family"   # "Dear families, this week we learned ___."
+  learned:
+    - "Yaakov was a very old grandfather. He hugged Yosef's sons, Menashe and Efraim, and blessed them both, with his arms crossed!"
+    - "Yaakov had twelve sons, and he gave each one his own special blessing."
+    - "Yosef's brothers were worried. Yosef told them, \"Don't be afraid,\" and promised to take care of them."
+  review_words:
+    - {he: חֶסֶד, translit: CHE-sed, en: kindness}
+    - {he: יָדַיִם, translit: ya-DA-yim, en: hands}
+  song: "Sing any blessing song your family knows, or make one up: sing each person's name and one good thing you wish for them."
+  activity_from_home_card: 0          # index into home_1.back.try_at_home
+  hard_question: {card_id: story_4, topic: "what the brothers did"}
+
+# No printable extras were made for this deck yet (docs/extras.md says how).
+extras: []

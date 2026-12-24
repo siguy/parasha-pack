@@ -1,126 +1,75 @@
 /**
- * API utilities for loading deck data and image paths.
+ * Loads v3 decks straight from ../decks/{deckId} (or ../decks/archive/{deckId}).
  *
  * Image flow:
- *   - AI generates images to raw/{card_id}.png (no text)
- *   - Card Designer loads raw images and renders text overlay in React
- *   - Export saves final composited images to images/{card_id}.png
+ *   - AI generates scene-only art to raw/{card_id}.png
+ *   - The Card Designer draws the title, badges and back on top in React
+ *   - The export script saves PNGs to decks/{id}/images|backs and PDFs to decks/{id}/print
  */
 import fs from 'fs/promises';
 import path from 'path';
-import { DeckData } from '@/types/card';
+import { Deck, LoadedDeck } from '@/types/card';
 
-const DECKS_DIR = path.join(process.cwd(), 'content');
+const DECKS_DIR = path.join(process.cwd(), '..', 'decks');
+const DECK_ROOTS = [DECKS_DIR, path.join(DECKS_DIR, 'archive')];
 
-export async function getDeck(deckId: string): Promise<DeckData | null> {
+async function fileExists(filePath: string): Promise<boolean> {
   try {
-    const filePath = path.join(DECKS_DIR, deckId, 'deck.json');
-    const fileContent = await fs.readFile(filePath, 'utf-8');
-    const data = JSON.parse(fileContent);
-
-    // Flatten front/back data for easier consumption in components
-    if (data.cards) {
-      data.cards = data.cards.map((card: any) => {
-        const merged = {
-          ...card,
-          ...(card.front || {}),
-          ...(card.back || {}),
-          // Normalize image_path to always use raw/ for Card Designer
-          // (components render text overlay, export saves to images/)
-          image_path: normalizeImagePath(card.image_path, card.card_id),
-        };
-        return normalizeFieldNames(merged);
-      });
-    }
-
-    return data as DeckData;
-  } catch (error) {
-    console.error(`Error loading deck ${deckId}:`, error);
-    return null;
+    await fs.access(filePath);
+    return true;
+  } catch {
+    return false;
   }
 }
 
-/**
- * Map legacy deck.json field names to what React components expect.
- * Only sets a field if not already present (front/back data takes priority).
- */
-function normalizeFieldNames(card: any): any {
-  const normalized = { ...card };
-
-  // Spotlight: character_name → hebrew_name/english_name, emotion_label → emotion_word
-  if (card.card_type === 'spotlight') {
-    if (!normalized.hebrew_name && normalized.character_name_he) {
-      normalized.hebrew_name = normalized.character_name_he;
-    }
-    if (!normalized.english_name && normalized.character_name_en) {
-      normalized.english_name = normalized.character_name_en;
-    }
-    if (!normalized.emotion_word_he && normalized.emotion_label_he) {
-      normalized.emotion_word_he = normalized.emotion_label_he;
-    }
-    if (!normalized.emotion_word_en && normalized.emotion_label_en) {
-      normalized.emotion_word_en = normalized.emotion_label_en;
-    }
+/** The folder holding this deck's deck.json, or null if there is none. */
+export async function findDeckDir(deckId: string): Promise<string | null> {
+  const safeId = deckId.replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!safeId) return null;
+  for (const root of DECK_ROOTS) {
+    if (await fileExists(path.join(root, safeId, 'deck.json'))) return path.join(root, safeId);
   }
-
-  // Story: description_en → english_description
-  if (card.card_type === 'story') {
-    if (!normalized.english_description && normalized.description_en) {
-      normalized.english_description = normalized.description_en;
-    }
-  }
-
-  // Connection: feeling_faces[].emoji → emojis[]
-  if (card.card_type === 'connection') {
-    if (!normalized.emojis && normalized.feeling_faces) {
-      normalized.emojis = normalized.feeling_faces
-        .map((f: any) => f.emoji)
-        .filter(Boolean);
-    }
-  }
-
-  // Tradition/Anchor: title_he → hebrew_title, title_en → english_title
-  if (card.card_type === 'tradition' || card.card_type === 'anchor') {
-    if (!normalized.hebrew_title && normalized.title_he) {
-      normalized.hebrew_title = normalized.title_he;
-    }
-    if (!normalized.english_title && normalized.title_en) {
-      normalized.english_title = normalized.title_en;
-    }
-  }
-
-  return normalized;
+  return null;
 }
 
-/**
- * Normalize image path to use raw/ directory.
- * Handles legacy images/ paths and missing paths.
- */
-function normalizeImagePath(imagePath: string | undefined, cardId: string): string {
-  if (!imagePath) {
-    return `raw/${cardId}.png`;
+/** Returns the deck, or null if it does not exist. Throws if it is not a v3 deck. */
+export async function getDeck(deckId: string): Promise<LoadedDeck | null> {
+  const deckDir = await findDeckDir(deckId);
+  if (!deckDir) return null;
+
+  const deck: Deck = JSON.parse(await fs.readFile(path.join(deckDir, 'deck.json'), 'utf-8'));
+  if (deck.version !== '3.0') {
+    throw new Error(
+      `${deckId}/deck.json is version ${deck.version ?? '?'}; the Card Designer only reads v3. ` +
+        `Rebuild it with: python3 src/deck.py new ${deckId}`
+    );
   }
-  // Convert images/{id}.png to raw/{id}.png
-  if (imagePath.startsWith('images/')) {
-    return imagePath.replace('images/', 'raw/');
-  }
-  return imagePath;
+
+  // Attach an image URL only when the art file really exists, so cards
+  // without art can show a placeholder instead of a broken image.
+  const cards = await Promise.all(
+    deck.cards.map(async (card) => {
+      const hasImage = await fileExists(path.join(deckDir, card.image_path));
+      return { ...card, image_url: hasImage ? imageUrl(deckId, card.image_path) : null };
+    })
+  );
+  return { ...deck, cards };
 }
 
-/**
- * Get the API URL for serving an image.
- * @param deckId - The deck identifier
- * @param imagePath - The image path (e.g., raw/story_1.png)
- * @param source - Optional source override ('raw' or 'images')
- */
-export async function getDeckImage(
-  deckId: string,
-  imagePath: string,
-  source?: 'raw' | 'images'
-): Promise<string> {
-  const params = new URLSearchParams({ deck: deckId, path: imagePath });
-  if (source) {
-    params.set('source', source);
+/** Ids of every v3 deck (older formats in decks/archive are skipped). */
+export async function listDecks(): Promise<string[]> {
+  const ids: string[] = [];
+  for (const root of DECK_ROOTS) {
+    for (const entry of await fs.readdir(root, { withFileTypes: true })) {
+      const deckPath = path.join(root, entry.name, 'deck.json');
+      if (!entry.isDirectory() || !(await fileExists(deckPath))) continue;
+      const deck = JSON.parse(await fs.readFile(deckPath, 'utf-8'));
+      if (deck.version === '3.0') ids.push(entry.name);
+    }
   }
-  return `/api/images?${params.toString()}`;
+  return ids.sort();
+}
+
+export function imageUrl(deckId: string, imagePath: string): string {
+  return `/api/images?${new URLSearchParams({ deck: deckId, path: imagePath })}`;
 }

@@ -1,0 +1,31 @@
+agent: 02-curriculum-designer
+deck_id: vayechi
+holiday: false
+focal_incident: "Yaakov crosses his hands to bless Efraim and Menashe (Genesis 48:14)"
+story_world: >-
+  Yaakov's family home in ancient Egypt: a simple, cozy room with smooth cream mud-brick walls, a flat wooden-beam
+  ceiling, a low wooden bed with blue and cream wool blankets, a woven reed mat on the floor, one or two clay
+  jars and a small window with warm golden daylight. Simple linen and wool clothes, bare feet or sandals.
+  No writing or pictures on the walls, no statues, no pyramids, no modern objects.
+story_world_setting: indoor
+learning_objectives:
+  understand: "Yaakov blessed his family, and Yosef was kind to his brothers"
+  feel: "Loved, safe and included"
+  do: "Say b'racha with the gesture; say one kind thing to someone"
+week_plan:
+  - {day: 1, label: "This card + Yaakov", cards: [anchor_1, spotlight_1]}
+  - {day: 2, label: "Yosef + Story 1", cards: [spotlight_2, story_1]}
+  - {day: 3, label: "Stories 2–3", cards: [story_2, story_3]}
+  - {day: 4, label: "Story 4 + Kind words", cards: [story_4, connection_1]}
+  - {day: 5, label: "Power word + Home card", cards: [power_word_1, home_1]}
+cards:
+  - {card_id: anchor_1, card_type: anchor, title_en: Vayechi, purpose: "hook: whose hands are these, and why are they crossed?", core: true, minutes: 3, refs: ["Genesis 48:14"], text_ref: "Genesis 48:14"}
+  - {card_id: spotlight_1, card_type: spotlight, title_en: Yaakov, purpose: "meet a very old, loving grandfather", core: false, minutes: 3, characters: [yaakov], refs: ["Genesis 47:28", "Genesis 48:10"], text_ref: "Genesis 47:28-48:10"}
+  - {card_id: spotlight_2, card_type: spotlight, title_en: Yosef, purpose: "meet Yosef, who speaks kindly", core: false, minutes: 3, characters: [yosef], refs: ["Genesis 50:19-21"], text_ref: "Genesis 50:19-21"}
+  - {card_id: story_1, card_type: story, sequence_number: 1, title_en: "A Big Hug", purpose: "Yaakov hugs and kisses Yosef's sons", core: false, minutes: 4, characters: [yaakov, yosef, efraim, menashe], refs: ["Genesis 48:8-12"], text_ref: "Genesis 48:8-12"}
+  - {card_id: story_2, card_type: story, sequence_number: 2, title_en: "The Crossed Hands", purpose: "focal incident: both sons are blessed", core: true, minutes: 4, characters: [yaakov, yosef, efraim, menashe], refs: ["Genesis 48:13-20"], text_ref: "Genesis 48:13-20"}
+  - {card_id: story_3, card_type: story, sequence_number: 3, title_en: "A Blessing for Each One", purpose: "each son gets his own blessing", core: false, minutes: 4, characters: [yaakov, yosef], refs: ["Genesis 49:28"], text_ref: "Genesis 49:28"}
+  - {card_id: story_4, card_type: story, sequence_number: 4, title_en: "Don't Be Afraid", purpose: "Yosef comforts his worried brothers", core: true, minutes: 5, characters: [yosef], refs: ["Genesis 50:15-21"], text_ref: "Genesis 50:15-21"}
+  - {card_id: connection_1, card_type: connection, title_en: Kind Words, purpose: "children share kind words that help", core: false, minutes: 5, refs: []}
+  - {card_id: power_word_1, card_type: power_word, title_en: "B'racha · Blessing", purpose: "the power word, and how families bless today", core: true, minutes: 3, refs: ["Genesis 48:20"], text_ref: "Genesis 48:20"}
+  - {card_id: home_1, card_type: home, title_en: "This Week: Vayechi", purpose: "family link: kindness and blessings", core: false, minutes: 0, refs: []}

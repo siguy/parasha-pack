@@ -5,3 +5,21 @@ Pillow>=10.0.0
 
 # Optional: For PDF generation (included in Pillow)
 # reportlab>=4.0.0
+
+# Deck validator (src/validate_deck.py)
+jsonschema>=4.18
+
+# Character library, series.yaml and research cache are YAML files
+PyYAML>=6.0
+
+# Print PDF compression (scripts/compress_pdf.py)
+pypdf>=6.0
+
+# Pipeline YAML + deck.json schema checks (src/assemble_deck.py); referencing comes with jsonschema
+jsonschema>=4.18
+
+# Printable extras (src/generate_activities.py): templates, bingo simulation, PDF + previews
+Jinja2>=3.1
+numpy>=1.26
+playwright>=1.40   # then: python -m playwright install chromium
+PyMuPDF>=1.23

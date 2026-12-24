@@ -1,0 +1,91 @@
+agent: 01-torah-scholar
+deck_id: vayechi
+research_cache: research/vayechi.yaml
+summary: |
+  Yaakov is very old and lives in Egypt. Yosef brings his two sons, and Yaakov hugs them and blesses them,
+  crossing his hands on purpose. He gives each of his own sons a blessing. Later Yosef's brothers worry that
+  he is angry with them, and Yosef comforts them and promises to take care of them.
+emotional_core: "Kind hands and kind words help a family feel loved and safe"
+claims:
+  - {text: "Yaakov lived in Egypt for 17 years and lived to 147.", kind: pshat, refs: ["Genesis 47:28"]}
+  - {text: "Yaakov asked Yosef to treat him with kindness and truth (chesed ve'emet).", kind: pshat, refs: ["Genesis 47:29"]}
+  - {text: "Yosef brought his two sons, Menashe and Efraim, to Yaakov, who sat up on his bed.", kind: pshat, refs: ["Genesis 48:1-2"]}
+  - {text: "Yaakov's eyes were heavy with age. He kissed and hugged Yosef's sons.", kind: pshat, refs: ["Genesis 48:10"]}
+  - {text: "Yaakov had not thought he would see Yosef again, and now he saw Yosef's children too.", kind: pshat, refs: ["Genesis 48:11"]}
+  - {text: "Yaakov put his right hand on Efraim, the younger, and his left hand on Menashe, the firstborn.", kind: pshat, refs: ["Genesis 48:14"]}
+  - {text: "Yosef tried to move his father's hand. Yaakov said, 'I know, my son, I know', and that both would be great.", kind: pshat, refs: ["Genesis 48:17-19"]}
+  - {text: "Yaakov said that Israel will bless with the words 'May God make you like Efraim and like Menashe'.", kind: pshat, refs: ["Genesis 48:20"]}
+  - {text: "Yaakov had twelve sons and blessed them, each with his own blessing.", kind: pshat, refs: ["Genesis 49:28"]}
+  - {text: "Yosef's brothers were afraid he would pay them back. Yosef cried when he heard their message.", kind: pshat, refs: ["Genesis 50:15-17"]}
+  - {text: "Yosef said 'Don't be afraid', promised to feed them and their children, comforted them and spoke to their hearts.", kind: pshat, refs: ["Genesis 50:19-21"]}
+  - {text: "Our Sages teach that Yaakov crossed his hands wisely and on purpose: he knew Menashe was the firstborn.", kind: midrash, refs: ["Genesis 48:14"], source: "Rashi on Genesis 48:14"}
+  - {text: "Our Sages teach that parents bless their sons with these words.", kind: midrash, refs: ["Genesis 48:20"], source: "Rashi on Genesis 48:20"}
+  - {text: "Our Sages teach that Yaakov included all his sons in the blessings.", kind: midrash, refs: ["Genesis 49:28"], source: "Rashi on Genesis 49:28"}
+  - {text: "Our Sages teach that Yosef chose words that the heart can accept.", kind: midrash, refs: ["Genesis 50:21"], source: "Rashi on Genesis 50:21"}
+key_moments:
+  - {moment: "The crossed hands", refs: ["Genesis 48:13-20"], characters: [yaakov, yosef, efraim, menashe], emotion: surprise, visual_potential: high}
+  - {moment: "Yaakov hugs his grandsons", refs: ["Genesis 48:8-12"], characters: [yaakov, yosef, efraim, menashe], emotion: love, visual_potential: high}
+  - {moment: "Don't be afraid", refs: ["Genesis 50:15-21"], characters: [yosef], emotion: "worry, then relief", visual_potential: high}
+  - {moment: "A blessing for each son", refs: ["Genesis 49:28"], characters: [yaakov, yosef], emotion: belonging, visual_potential: medium}
+hard_passages:
+  - {refs: ["Genesis 49:29-33", "Genesis 50:1-14"], topic: "Yaakov's death, mourning and burial", why: "death of a grandfather", suggested_handling: guide-only}
+  - {refs: ["Genesis 50:24-26"], topic: "Yosef's death", why: "death", suggested_handling: guide-only}
+  - {refs: ["Genesis 49:3-7"], topic: "Yaakov's hard words to three sons", why: "rebuke from a parent", suggested_handling: guide-only}
+  - {refs: ["Genesis 50:15-18"], topic: "what the brothers had done", why: "family harm, fear of payback", suggested_handling: reframe}
+text_map:
+  - card_id: anchor_1
+    text_ref: "Genesis 48:14"
+    key_hebrew: "שִׂכֵּל אֶת־יָדָיו"
+    in_text: ["Yaakov's two hands", "one hand on each head", "the hands are crossed"]
+    not_in_text: ["light beams or magic coming from the hands", "other people"]
+  - card_id: spotlight_1
+    text_ref: "Genesis 47:28-48:10"
+    key_hebrew: "וַיְחִי יַעֲקֹב בְּאֶרֶץ מִצְרַיִם"
+    in_text: ["Yaakov, very old", "his eyes are heavy with age", "living in Egypt", "a bed he sits on"]
+    not_in_text: ["a walking stick", "a grand palace"]
+  - card_id: spotlight_2
+    text_ref: "Genesis 50:19-21"
+    key_hebrew: "וַיְדַבֵּר עַל־לִבָּם"
+    in_text: ["Yosef", "kind words to the heart", "he feeds his family"]
+    not_in_text: ["a striped or colorful coat (that was years before)", "a beard (41:14)"]
+  - card_id: story_1
+    text_ref: "Genesis 48:8-12"
+    key_hebrew: "וַיִּשַּׁק לָהֶם וַיְחַבֵּק לָהֶם"
+    in_text: ["Yosef brings his two sons close", "Yaakov kisses and hugs them", "Yaakov's eyes can't see well", "Yaakov sits on his bed (48:2)"]
+    not_in_text: ["little children or babies (they are youths, 48:16)", "gifts or food", "the brothers of Yosef"]
+  - card_id: story_2
+    text_ref: "Genesis 48:13-20"
+    key_hebrew: "שִׂכֵּל אֶת־יָדָיו"
+    in_text: ["Efraim, the younger, under Yaakov's right hand", "Menashe, the older, under his left hand", "crossed arms", "Yosef thinks it is a mistake", "Yaakov says 'I know, my son, I know'", "both are blessed"]
+    not_in_text: ["Menashe sad or jealous (the verses don't say)", "Yosef shouting"]
+    midrash:
+      - {text: "Yaakov crossed his hands wisely and on purpose.", source: "Rashi on Genesis 48:14"}
+  - card_id: story_3
+    text_ref: "Genesis 49:28"
+    key_hebrew: "אִישׁ אֲשֶׁר כְּבִרְכָתוֹ בֵּרַךְ אֹתָם"
+    in_text: ["Yaakov and his sons, twelve in all", "each one gets his own blessing"]
+    not_in_text: ["real lions, wolves or deer (they are word pictures)", "flags or stones of the tribes (later books)", "scrolls or written blessings"]
+    midrash:
+      - {text: "All the sons were included in the blessings.", source: "Rashi on Genesis 49:28"}
+  - card_id: story_4
+    text_ref: "Genesis 50:15-21"
+    key_hebrew: "אַל־תִּירָאוּ"
+    in_text: ["the brothers are worried and bow down", "Yosef cries, then says 'Don't be afraid'", "Yosef promises food for them and their children", "he comforts them with kind words"]
+    not_in_text: ["Yosef saying 'I forgive you'", "Yaakov (he is not alive any more)", "a throne or a crown"]
+    midrash:
+      - {text: "Yosef chose words that the heart can accept.", source: "Rashi on Genesis 50:21"}
+  - card_id: power_word_1
+    text_ref: "Genesis 48:20"
+    key_hebrew: "בְּךָ יְבָרֵךְ יִשְׂרָאֵל"
+    in_text: ["families bless their children with Yaakov's words"]
+    not_in_text: ["the custom of Friday night (from our tradition, not from the verse)"]
+hebrew_candidates:
+  - {word: בְּרָכָה, translit: b'ra-CHA, meaning: blessing, ref: "Genesis 49:28"}
+  - {word: יָדַיִם, translit: ya-DA-yim, meaning: hands, ref: "Genesis 48:14"}
+  - {word: אַל תִּירָאוּ, translit: al ti-RA-u, meaning: "don't be afraid", ref: "Genesis 50:19"}
+characters:
+  - {key: yaakov, role_in_story: "very old father and grandfather who blesses his family", refs: ["Genesis 47:28", "Genesis 48:10", "Genesis 49:28"]}
+  - {key: yosef, role_in_story: "brings his sons for a blessing; comforts his brothers", refs: ["Genesis 48:1", "Genesis 50:19-21"]}
+  - {key: menashe, role_in_story: "Yosef's older son", refs: ["Genesis 41:51", "Genesis 48:14"]}
+  - {key: efraim, role_in_story: "Yosef's younger son, under Yaakov's right hand", refs: ["Genesis 41:52", "Genesis 48:14"]}
+story_world_notes: "The family's home in Egypt. The verses mention a bed. No pyramids are needed for this story."

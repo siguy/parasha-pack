@@ -4,150 +4,199 @@ Educational Torah portion card decks for preschool/kindergarten (ages 4-6).
 
 ## Project Overview
 
-This project creates illustrated card decks for each weekly Torah portion (parasha). Each deck contains 10-13 cards that teach the story through characters, narrative moments, discussion questions, and Hebrew vocabulary.
+This project creates illustrated card decks for each weekly Torah portion (parasha) and holiday.
+A standard deck has **10 cards**, a holiday deck **12** (both include the home card); a sequence deck such as
+Bereshit has 6 + N. Each card has
+a picture front and a teacher back (SAY / ASK / Hebrew). Decks also get printable extras and a
+letter-size teacher guide booklet. The deck format is **v3** (`schemas/deck.v3.schema.json`).
 
 ## Directory Structure
 
 ```
 parasha-pack/
 ├── CLAUDE.md              # This file - project overview
+├── FOR_SIMON.md           # Plain-language learning doc: how and why this was built
+├── series.yaml            # Year plan: 54 parshiyot + 12 holidays, middah per deck
+├── guide_layout.yaml      # Fixed teacher-guide page map (card → "Guide p.N")
+├── characters/            # Shared character library: {key}/character.yaml + identity.png
+├── style/                 # style_config.yaml + style plates (see style/README.md)
+├── research/              # Sefaria research cache: {parasha}.yaml (key verses EN/HE)
+├── schemas/               # deck.v3, extras, and one schema per pipeline step (pipeline/)
 ├── agents/                # Agent system documentation (see agents/AGENTS.md)
-│   ├── AGENTS.md          # Agent roster and workflow
-│   ├── AGENT_PIPELINE.md  # Detailed pipeline with YAML schemas
-│   ├── CARD_SPECS.md      # Card type specifications
-│   ├── VISUAL_SPECS.md    # Visual specs, characters, safety rules
+│   ├── AGENTS.md          # Agent roster, checkpoints, workflow
+│   ├── AGENT_PIPELINE.md  # Files, commands, assemble step, budgets
+│   ├── CARD_SPECS.md      # Card types, back fields, word budgets
+│   ├── VISUAL_SPECS.md    # Art style, characters, safety rules
 │   ├── LESSONS_LEARNED.md # Patterns and gotchas
-│   └── definitions/       # Individual agent specs (01-07)
-├── src/                   # Python source code (see src/CLAUDE.md)
-│   └── archive/           # Deprecated v1 code (do not use)
-├── card-designer/         # Next.js React app for text overlay + export
+│   ├── definitions/       # Agent specs (00, 01, 02, 02b, 03, 05, 05b, 06)
+│   ├── tools/             # card-designer.md (export, hub sync)
+│   └── rubrics/           # image_qa.yaml, editor.yaml
+├── src/                   # Python source code (see src/CLAUDE.md); deck.py is the main command
+├── scripts/               # compress_pdf.py, sync_to_hub.py
+├── card-designer/         # Next.js app: renders fronts/backs, exports PNG + PDF
+├── templates/             # Jinja2 HTML for extras, guide booklet, pilot forms
+├── items/shared/          # Reusable item art for extras (color, line, cutout)
 ├── decks/                 # Deck data and images (see decks/CLAUDE.md)
-│   ├── purim/             # Active deck
-│   └── archive/           # Archived decks (beshalach, mishpatim, terumah, tetzaveh, yitro)
-├── review-site/           # Web review interface
-├── sync-deck.sh           # Sync deck data to Card Designer
+│   ├── bereshit/          # v3 reference example (13-card sequence deck, extras + guide)
+│   ├── vayechi/           # v3 standard deck (10 cards, guide, no extras yet)
+│   ├── purim/             # v3 holiday deck (12 cards)
+│   └── archive/           # Older decks (beshalach, mishpatim, terumah, tetzaveh, yitro)
+├── docs/                  # extras.md, policies/, pilot/, plans/, mockups/
+├── todos/                 # Known problems, one file each
+├── tests/                 # pytest suite
 ├── requirements.txt       # Python dependencies
-└── README.md              # User-facing documentation
+└── README.md              # User-facing documentation + quick start
 ```
 
 ## Key Workflows
 
+Run every command from the repo root.
+
 ### 1. Create a New Deck
 
 ```bash
-cd src
-python workflows.py deck "Beshalach" --output ../decks/beshalach
+python3 src/deck.py new            # start this week's parasha (or: new vayechi)
+python3 src/deck.py check vayechi  # merge pipeline/*.yaml into deck.json + validate, name the next step
+python3 src/deck.py export vayechi # check, then PNG fronts + backs + the letter PDF (--format 5x7 for a print shop)
 ```
 
-This will:
-- Research the parasha (themes, characters, events)
-- Create deck.json with 10 placeholder cards (13 for holiday decks with `--holiday`)
-- Create feedback.json for review tracking
-- Create raw/, images/, and references/ directories
+`new` writes `decks/{id}/pipeline/00-series.yaml` from `series.yaml` and fetches the verses. Then 8 agent
+roles (all played by Claude) each write one YAML file in `decks/{id}/pipeline/`; `check` merges them.
+Never hand-edit deck.json.
+
+```
+00-series → 01-research → 02-structure → 02b-sensitivity ★ → 03-content → check
+  → 05-visual → check → drafts → 05b-image-qa ★ → finals → check → 06-editor → export
+```
+
+Full steps: [agents/AGENT_PIPELINE.md](agents/AGENT_PIPELINE.md). Worked example: `decks/bereshit/pipeline/`.
 
 ### 2. Create a New Character
 
 ```bash
-cd src
-python workflows.py character miriam --deck ../decks/beshalach --generate
+# 1. Write characters/{key}/character.yaml (copy one; identity: null, canonical: false)
+python3 src/generate_references.py --character miriam --versions 2   # identity_v1.png, identity_v2.png
+python3 src/generate_references.py --character miriam --accept v2    # → identity.png, others → alternates/
 ```
 
-This will:
-- Research the character (stories, traits, relationships)
-- Design visual appearance (clothing, features, poses)
-- Generate identity reference sheet (single source of truth for character appearance)
-- Update references/manifest.json
-
-**Character Review Checkpoint:** For new characters, generate 2+ identity versions and have user select the best one before proceeding. This prevents wasted effort regenerating cards due to poor character design.
+**Character Review Checkpoint:** Simon picks between 2+ versions before any card uses the character.
+Then set `canonical: true`. See `characters/README.md`.
 
 ### 3. Generate Card Images
 
 ```bash
-cd src
-# Generate raw images (scene only, no text) to raw/ directory
-python generate_images.py ../decks/purim/deck.json
+python3 src/generate_images.py decks/bereshit/deck.json --card story_1 --draft     # 2 drafts at 1K
+python3 src/generate_images.py decks/bereshit/deck.json --final --from-draft decks/bereshit/raw/drafts/story_1_d2.png  # 2K final
 ```
 
-### 4. Export Final Cards with Card Designer
+The home card has no art and is skipped automatically.
 
-```bash
-# Sync deck data + raw images to Card Designer
-./sync-deck.sh purim
+### 4. Export
 
-cd card-designer
-
-# Export fronts only (default)
-npm run export purim
-
-# Export fronts AND backs
-npm run export purim -- --backs
-
-# Export backs only
-npm run export purim -- --backs-only
-```
+`python3 src/deck.py export {id}` stops if the **validator** finds an error, or if the **overflow guard** finds
+back text that doesn't fit or any text outside the safe zone. PDFs are then shrunk by `scripts/compress_pdf.py`.
+For other flags (`--backs-only`, `--allow-overflow`, `--no-compress`, archived decks) call the exporter
+directly: `cd card-designer && npm run export {id} -- --backs --pdf`. See `card-designer/README.md`.
 
 Output:
-- `decks/purim/images/{card_id}.png` - Final card fronts with text overlay (1500x2100)
-- `decks/purim/backs/{card_id}_back.png` - Teacher content backs (1500x2100)
+- `decks/{id}/images/{card_id}.png` - card fronts (letter: 2375x3125 @ 300 DPI; 5x7 in `images/5x7/`, 1500x2100)
+- `decks/{id}/backs/{card_id}_back.png` - teacher backs (same sizes)
+- `decks/{id}/print/{id}-letter.pdf` - duplex PDF: front1, back1, front2… (flip on long edge)
+- `decks/{id}/print/{id}-5x7.pdf` - vendor PDF with bleed
 
-**Export rendering:** Fronts render at 500x700 CSS with 3x device scale (matches design editor). Backs render at 1500x2100 CSS with 1x scale (print-calibrated fonts).
+The Card Designer reads `decks/` and `decks/archive/` directly, and only **v3** decks.
 
-### 5. Review Cards
+### 5. Extras and Teacher Guide
 
-Open `review-site/index.html` in a browser to:
-- View all cards with images
-- Add feedback by category
-- Export feedback for revision requests
+```bash
+python3 src/generate_items.py decks/bereshit        # item art (color, line, cutout)
+python3 src/coloring.py decks/bereshit              # story line art for coloring pages
+python3 src/generate_activities.py decks/bereshit   # bingo, I-spy, match, listen_do, coloring, sequencing PDFs
+python3 src/build_guide.py decks/bereshit           # letter guide booklet → print/{id}-guide.pdf
+```
 
-## Card Types
+Data lives in `decks/{id}/extras.yaml` and `decks/{id}/guide.yaml`. Full guide: `docs/extras.md`.
 
-Standard deck: 10 cards. Holiday decks add 3 tradition cards = 13 cards.
+### 6. Publish to the Hub
 
-| Type | Count | Purpose |
-|------|-------|---------|
-| Anchor | 1 | Parasha/holiday introduction with emotional hook |
-| Spotlight | 2 | Character portraits with emotion |
-| Story | 4 | Key narrative moments with roleplay prompts |
-| Connection | 2 | "Have you ever..." discussion questions |
-| Tradition | 3 | Holiday practices (holiday decks only) |
-| Power Word | 1 | Hebrew vocabulary |
+```bash
+python3 scripts/sync_to_hub.py bereshit purim      # uses HUB_DIR from .env, or --hub PATH
+python3 scripts/sync_to_hub.py terumah --allow-invalid   # terumah still fails the v3 validator
+```
 
-## Agent-Based Workflow
+Writes the deck JSON, WebP images and the letter PDF into the `simonbrief-hub` repo (`/parashapacks`).
+Every deck runs through `src/validate_deck.py` first; any validator error stops the sync (exit 1) before
+anything is written, unless you pass `--allow-invalid`.
 
-Deck creation uses a 7-agent pipeline. See [agents/AGENTS.md](agents/AGENTS.md) for:
-- Agent roster (01 Torah Scholar through 07 Card Designer)
-- Workflow diagram with checkpoints
-- Human review process
+### 7. Review Cards
 
-See [agents/AGENT_PIPELINE.md](agents/AGENT_PIPELINE.md) for detailed YAML schemas.
+`cd card-designer && npm run dev`, then open `http://localhost:3000/{id}`. Or read the exported PDF.
+
+## Card Types (decision D1)
+
+| Type | Standard | Holiday | Purpose |
+|------|----------|---------|---------|
+| Anchor | 1 | 1 | Parasha/holiday introduction + week plan |
+| Spotlight | 2 | 2 | Character portraits with emotion |
+| Story | 4 | 3 | Key narrative moments |
+| Tradition | — | 3 | Holiday practices |
+| Connection | 1 | 1 | "Have you ever..." discussion |
+| Power Word | 1 | 1 | Hebrew vocabulary |
+| Home | 1 | 1 | Shabbat-table question + try at home (no AI art) |
+| **Total** | **10** | **12** | |
+
+Sequence decks have one story card per item (6 + N): see [agents/CARD_SPECS.md](agents/CARD_SPECS.md).
+
+## Agent-Based Workflow (pipeline v3)
+
+8 agent roles: 00 Series Planner, 01 Torah Scholar, 02 Curriculum Designer, 02b Sensitivity Reviewer ★,
+03 Content Writer (English + Hebrew), 05 Visual Director, 05b Image QA ★, 06 Editor, plus the Card
+Designer tool. Each writes `decks/{id}/pipeline/<step>.yaml` (schemas in `schemas/pipeline/`).
+
+- Roles, checkpoints, overnight rule: [agents/AGENTS.md](agents/AGENTS.md)
+- Files, commands, assemble step, budgets: [agents/AGENT_PIPELINE.md](agents/AGENT_PIPELINE.md)
 
 ## Safety Rules for Image Generation
 
-- NEVER depict God in human form (use light rays, clouds, hands from above)
+- NEVER depict God in human form (Hashem is only ever shown as light)
 - No graphic violence or death
-- No scary monsters
+- No scary monsters; villains are sulky or comic, never scary
 - All characters dressed modestly
 - Age-appropriate for 4-6 year olds
+
+Full rules: `style/style_config.yaml` (read by the prompt builder) and `agents/VISUAL_SPECS.md`.
 
 ## Common Tasks
 
 | Task | Command |
 |------|---------|
-| Research a character | `python workflows.py research character moses` |
-| Research a parasha | `python workflows.py research parasha yitro` |
-| List available research | `python workflows.py list characters` |
-| Generate deck template | `python workflows.py deck Yitro` |
-| Create character refs | `python workflows.py character yitro -d ../decks/yitro -g` |
-| Generate all images | `python generate_images.py ../decks/yitro/deck.json` |
-| Generate single image | `python generate_images.py ../decks/yitro/deck.json --card spotlight_1` |
-| Generate 3 variants | `python generate_images.py ../decks/yitro/deck.json --card story_1 --variants 3` |
-| Generate without style hero | `python generate_images.py ../decks/yitro/deck.json --no-hero` |
-| Sync deck to Card Designer | `./sync-deck.sh purim` |
-| Export final cards | `cd card-designer && npm run export purim -- --backs` |
+| Start / check / export a deck | `python3 src/deck.py new\|check\|export {id}` |
+| Check the year plan | `python3 src/series.py` |
+| Fetch research for a parasha | `python3 src/sefaria_client.py research bereshit` (`--refresh` to refetch) |
+| Check the pipeline without writing deck.json | `python3 src/assemble_deck.py decks/bereshit --dry-run` |
+| Validate one deck.json | `python3 src/validate_deck.py decks/bereshit/deck.json` (`--strict`, `--json`) |
+| Generate one card at 2K | `python3 src/generate_images.py decks/bereshit/deck.json --card spotlight_1` |
+| Fix one detail of a finished picture | add `--edit-from decks/bereshit/raw/story_1.png` (the prompt then says only what to change) |
+| Contact sheet of drafts | `python3 src/contact_sheet.py out.png decks/bereshit/raw/drafts/*.png --cols 4` |
+| List characters | `ls characters` |
+| Compress any PDF | `python3 scripts/compress_pdf.py file.pdf` (`--quality 88`) |
+| Build extras / guide | see "Extras and Teacher Guide" above |
+| Publish to the hub | `python3 scripts/sync_to_hub.py bereshit` |
+| Card Designer unit tests | `cd card-designer && npm test` |
+| Python tests | `python3 -m pytest tests -q` |
 
 ## Environment Variables
 
-The `GEMINI_API_KEY` is stored in `.env` in the project root. Load it before running image generation:
+All live in `.env` in the project root (never commit it):
+
+| Variable | Meaning |
+|----------|---------|
+| `GEMINI_API_KEY` | Image API key (required for generation) |
+| `GEMINI_IMAGE_MODEL` | Override the image model (default `gemini-3.1-flash-image`) |
+| `PP_SPEND_LEDGER` | Path of a JSONL file; every real image call is appended |
+| `PP_BUDGET_USD` | Hard cap: calls are refused once the ledger total reaches it |
+| `HUB_DIR` | Path to the `simonbrief-hub` checkout for `sync_to_hub.py` |
+| `CARD_DESIGNER_PORT` | Dev server port for the export (default 3000) |
 
 ```bash
 source .env && export GEMINI_API_KEY
@@ -155,41 +204,42 @@ source .env && export GEMINI_API_KEY
 
 ## Image Generation Model
 
-**nano-banana-pro** is the only model. There is no `--model` flag — it's hardcoded.
+**Nano Banana 2 (`gemini-3.1-flash-image`)** is the default. To use another model, set
+`GEMINI_IMAGE_MODEL` in `.env` (e.g. `gemini-3-pro-image` for Nano Banana Pro). There is no `--model` flag.
 
-```bash
-python generate_images.py ../decks/purim/deck.json
-```
+- **Sizes:** `--size 512|1K|2K|4K` (uppercase K). Default **2K** (3:4 = 1792x2400); `--draft` uses **1K** (896x1200).
+- **Draft → final:** `--draft` writes 2 cheap 1K drafts to `raw/drafts/{card}_d{n}.png`; `--final --from-draft <file>`
+  makes the 2K final with the chosen draft as a composition reference.
+- **Prices** (`src/config.py` `IMAGE_PRICE_USD`): 1K $0.067, 2K $0.101, 4K $0.151.
+- **Spend ledger:** set `PP_SPEND_LEDGER` and `PP_BUDGET_USD` before a session; over-budget calls are refused before any network request.
+- The API returns JPEG; it is re-encoded to a real PNG on save.
+- Each run logs model, size, prompt version and references to `raw/generations.jsonl`. Errors go to `project.log`.
 
-Character reference images are automatically included from `references/manifest.json` when generating cards. Use `--no-refs` to disable if needed.
+**References sent with every card, in this order:** style plate(s) from `style/plates/`, the chosen draft
+(`--from-draft` only), a `continuity_ref` image, then up to 4 character identity sheets. A deck's
+`references/style_hero.png` is only a fallback when no plates exist. `--no-hero` turns plates off,
+`--no-refs` sends no references.
 
 ## Character Consistency System
 
-Character consistency is achieved through **identity references**:
+The **shared character library** (`characters/`, see `characters/README.md`) is the single source of truth:
 
-1. **Single Source of Truth:** Each character has ONE identity image (`{character}_identity.png`)
-2. **Automatic Reference Passing:** When generating cards, the identity image is base64-encoded and passed to the API alongside the text prompt
-3. **Prompt Reinforcement:** Card prompts should still include character descriptions to reinforce visual features
-
-**Character Review Workflow:**
-1. Generate 2+ identity versions for new characters
-2. User reviews and selects preferred version
-3. Rename selected version to canonical name (e.g., `haman_identity.png`)
-4. Generate all cards using that identity as reference
+1. Each character has ONE folder, `characters/{key}/`, with `character.yaml` (gender, role, locked
+   `visual_anchors` such as headwear, beard, clothing colors, and "adult" for grown-ups) and `identity.png`.
+2. When generating a card, each key in `characters_in_scene` is looked up there (the deck's
+   `references/manifest.json` is a fallback with a warning) and the identity sheet is sent as a labeled reference.
+3. The locked anchors are added to the prompt automatically. Scene prompts only need pose, action and emotion.
 
 ## Version Control
 
-**Use git as the single source of truth.** Commit before major changes (e.g., before regenerating all images).
+**Use git as the single source of truth.** Commit before major changes (e.g., before regenerating images).
 
 ```bash
-# Before regenerating images
 git add -A && git commit -m "Pre-regeneration checkpoint: [deck name]"
-
-# After successful generation
 git add -A && git commit -m "Regenerate [deck name] images with [change description]"
 ```
 
-Avoid manual `_v1`, `_v2` file copies. If you need to compare versions, use `git diff` or check out previous commits.
+Avoid manual `_v1`, `_v2` file copies. Draft runners-up live in `raw/drafts/` and `alternates/` by design.
 
 ## Workflow
 
@@ -205,55 +255,35 @@ For code reviews, output findings incrementally as files are read rather than wa
 
 ## Print Specifications
 
-- Card Size: 5" x 7" (127 x 178 mm)
-- Resolution: 300 DPI
-- Bleed: 0.125" (3mm)
-- Paper: 350gsm cardstock
-- Finish: Matte lamination
+Defined once in `card-designer/print_formats.json`:
+
+| | Letter (default) | 5x7 (optional vendor) |
+|---|---|---|
+| Sheet | 8.5x11" | 5.25x7.25" (5x7" trim + 0.125" bleed) |
+| Card area | inside a 0.3" white margin | full bleed in the card color |
+| Safe zone | 0.3" from the sheet edge | 0.25" inside the trim |
+| Printer | home/school, duplex, **flip on long edge**, "actual size" | print shop |
+| Card PNG @ 300 DPI | 2375x3125 | 1500x2100 |
+
+- One card per sheet; PDF pages run front1, back1, front2, back2…
+- PDFs are auto-compressed (art re-encoded as JPEG q88 at the same pixel size, ~57 MB → ~6 MB).
+- The teacher guide booklet and all extras are letter size too.
 
 ## Card Format
 
-- **AI generates scene-only images** to `raw/` directory (no text in image)
-- **`build_generation_prompt()`** layers style, safety, composition, and rules at generation time
-- **Card Designer (React)** renders text overlays and teacher content
-- **Card Front**: Full-bleed image with React-rendered text overlay (all titles use FitText dynamic scaling)
-- **Card Back**: 5x7 printable teacher content (scripts, activities, questions)
-- Image prompts in deck.json are **pure scene descriptions** — no style, composition, or rules
-- **Export resolution**: Fronts render at 500x700 CSS @ 3x scale = 1500x2100 output. Backs render at 1500x2100 CSS @ 1x.
+- **AI generates scene-only images** to `raw/` (no text, no borders)
+- **`build_generation_prompt()`** layers style, world, safety and composition from `style/style_config.yaml`
+- Image prompts in deck.json are **pure scene descriptions**
+- **Card Front**: art + title band + type chip + story number + Hebrew badge (drawn by the Card Designer)
+- **Card Back**: teacher side (SAY / ASK / Hebrew), one `CardBack` component for all 7 types
+- `card.guide` is never printed on the card; it feeds the teacher guide booklet
 
 **Deck Data Flow:**
 ```
-decks/{id}/deck.json  ← single source of truth
-        ↓
-./sync-deck.sh {id}   ← copies to card-designer/content/{id}/
-        ↓
-Card Designer reads from content/{id}/
+decks/{id}/pipeline/*.yaml → deck.py check → decks/{id}/deck.json  (single source of truth)
+        ↓ generate_images.py → decks/{id}/raw/
+        ↓ deck.py export {id} → images/, backs/, print/*.pdf   (the Card Designer reads decks/{id}/ directly)
+        ↓ scripts/sync_to_hub.py {id} → simonbrief-hub
 ```
 
-**Directory Structure:**
-```
-decks/purim/
-├── deck.json
-├── raw/               # AI-generated images (no text)
-│   ├── story_1.png
-│   └── ...
-├── images/            # Final exports with text overlay
-│   ├── story_1.png
-│   └── ...
-├── backs/             # Teacher content backs
-│   ├── story_1_back.png
-│   └── ...
-└── references/
-```
-
-**Workflow:**
-```bash
-# 1. Generate raw images (scene-only, system layers added automatically)
-cd src && python generate_images.py ../decks/purim/deck.json
-
-# 2. Sync to Card Designer
-./sync-deck.sh purim
-
-# 3. Export with Card Designer
-cd card-designer && npm run export purim -- --backs
-```
+Deck folder layout: see `decks/CLAUDE.md`.
