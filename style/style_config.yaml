@@ -1,8 +1,7 @@
 # Parasha Pack series style config — the single source of truth for HOW images are drawn.
 #
 # Read by src/style_config.py. Used by:
-#   - src/image_prompts.py      (STYLE_ANCHORS_V2, MODERN_WORLD_STYLE, COMPOSITION_GUIDANCE ...)
-#   - src/schema.py             (IMAGE_SAFETY_RULES)
+#   - src/image_prompts.py      (STYLE_ANCHORS_V2, MODERN_WORLD_STYLE, IMAGE_SAFETY_RULES ...)
 #   - src/generate_images.py    (plates, reference order, limits, prompt_version)
 #   - the Visual Director agent and (later) Image QA
 #

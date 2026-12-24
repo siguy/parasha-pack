@@ -1,5 +1,5 @@
 /**
- * Loads v3 decks from content/{deckId}/deck.json (copied there by ../sync-deck.sh).
+ * Loads v3 decks straight from ../decks/{deckId} (or ../decks/archive/{deckId}).
  *
  * Image flow:
  *   - AI generates scene-only art to raw/{card_id}.png
@@ -10,7 +10,8 @@ import fs from 'fs/promises';
 import path from 'path';
 import { Deck, LoadedDeck } from '@/types/card';
 
-const CONTENT_DIR = path.join(process.cwd(), 'content');
+const DECKS_DIR = path.join(process.cwd(), '..', 'decks');
+const DECK_ROOTS = [DECKS_DIR, path.join(DECKS_DIR, 'archive')];
 
 async function fileExists(filePath: string): Promise<boolean> {
   try {
@@ -21,17 +22,26 @@ async function fileExists(filePath: string): Promise<boolean> {
   }
 }
 
+/** The folder holding this deck's deck.json, or null if there is none. */
+export async function findDeckDir(deckId: string): Promise<string | null> {
+  const safeId = deckId.replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!safeId) return null;
+  for (const root of DECK_ROOTS) {
+    if (await fileExists(path.join(root, safeId, 'deck.json'))) return path.join(root, safeId);
+  }
+  return null;
+}
+
 /** Returns the deck, or null if it does not exist. Throws if it is not a v3 deck. */
 export async function getDeck(deckId: string): Promise<LoadedDeck | null> {
-  const deckDir = path.join(CONTENT_DIR, deckId.replace(/[^a-zA-Z0-9_-]/g, ''));
-  const filePath = path.join(deckDir, 'deck.json');
-  if (!(await fileExists(filePath))) return null;
+  const deckDir = await findDeckDir(deckId);
+  if (!deckDir) return null;
 
-  const deck: Deck = JSON.parse(await fs.readFile(filePath, 'utf-8'));
+  const deck: Deck = JSON.parse(await fs.readFile(path.join(deckDir, 'deck.json'), 'utf-8'));
   if (deck.version !== '3.0') {
     throw new Error(
       `${deckId}/deck.json is version ${deck.version ?? '?'}; the Card Designer only reads v3. ` +
-        `Run: python src/migrate_v2_to_v3.py decks/${deckId}/deck.json`
+        `Rebuild it with: python3 src/deck.py new ${deckId}`
     );
   }
 
@@ -46,13 +56,15 @@ export async function getDeck(deckId: string): Promise<LoadedDeck | null> {
   return { ...deck, cards };
 }
 
-/** Deck ids that have a deck.json in content/. */
+/** Ids of every v3 deck (older formats in decks/archive are skipped). */
 export async function listDecks(): Promise<string[]> {
-  const entries = await fs.readdir(CONTENT_DIR, { withFileTypes: true });
   const ids: string[] = [];
-  for (const entry of entries) {
-    if (entry.isDirectory() && (await fileExists(path.join(CONTENT_DIR, entry.name, 'deck.json')))) {
-      ids.push(entry.name);
+  for (const root of DECK_ROOTS) {
+    for (const entry of await fs.readdir(root, { withFileTypes: true })) {
+      const deckPath = path.join(root, entry.name, 'deck.json');
+      if (!entry.isDirectory() || !(await fileExists(deckPath))) continue;
+      const deck = JSON.parse(await fs.readFile(deckPath, 'utf-8'));
+      if (deck.version === '3.0') ids.push(entry.name);
     }
   }
   return ids.sort();

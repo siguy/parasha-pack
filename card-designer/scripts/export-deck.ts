@@ -199,9 +199,8 @@ function sourceDeckPath(deckId: string): string | null {
 }
 
 /** Run src/validate_deck.py. Returns true when the deck has no errors. */
-function runValidator(deckId: string): boolean {
+function runValidator(deckPath: string): boolean {
   const repoRoot = path.join(__dirname, '../..');
-  const deckPath = sourceDeckPath(deckId) ?? path.join(__dirname, '../content', deckId, 'deck.json');
   console.log(`\nValidating ${path.relative(repoRoot, deckPath)}...`);
   const result = spawnSync('python3', [path.join(repoRoot, 'src', 'validate_deck.py'), deckPath], {
     cwd: repoRoot,
@@ -309,14 +308,14 @@ const skipValidate = args.includes('--skip-validate');
 const allowOverflow = args.includes('--allow-overflow');
 
 async function main() {
-  const deckPath = path.join(__dirname, '../content', deckId!, 'deck.json');
-  if (!existsSync(deckPath)) {
-    console.error(`✗ Deck not found: ${deckPath} (did you run ./sync-deck.sh ${deckId}?)`);
+  const deckPath = sourceDeckPath(deckId!);
+  if (!deckPath) {
+    console.error(`✗ Deck not found: decks/${deckId}/deck.json`);
     process.exit(1);
   }
   const deck: Deck = JSON.parse(readFileSync(deckPath, 'utf-8'));
   if (deck.version !== '3.0') {
-    console.error(`✗ ${deckId} is not a v3 deck. Run: python src/migrate_v2_to_v3.py decks/${deckId}/deck.json`);
+    console.error(`✗ ${deckId} is not a v3 deck. Rebuild it with: python3 src/deck.py new ${deckId}`);
     process.exit(1);
   }
   console.log(`\nExporting ${deckId}: ${deck.cards.length} cards, format ${format}`);
@@ -324,7 +323,7 @@ async function main() {
 
   if (skipValidate) {
     console.log('\n⚠ Skipping the deck validator (--skip-validate)');
-  } else if (!runValidator(deckId!)) {
+  } else if (!runValidator(deckPath)) {
     console.error('\n✗ Export stopped: the deck validator found errors. Fix them, or pass --skip-validate.');
     process.exit(1);
   }

@@ -128,23 +128,3 @@ def validate_character(character: dict) -> list:
     if not character.get("visual_anchors"):
         problems.append(f"{key}: needs at least one visual anchor")
     return problems
-
-
-def legacy_design(key: str, library_dir=None):
-    """Build an old-style CHARACTER_DESIGNS dict (name, description, key_features,
-    style_prompt) from the library, so older helpers keep working without a second
-    copy of the character data."""
-    character = load_character(key, library_dir)
-    if not character:
-        return None
-    anchors = character.get("visual_anchors", [])
-    design = {
-        "name": character["name_en"],
-        "name_he": character["name_he"],
-        "description": ". ".join(a[0].upper() + a[1:] for a in anchors) + ".",
-        "key_features": list(anchors),
-        "style_prompt": f"{character['name_en']}: {', '.join(anchors)}",
-    }
-    if character.get("role") == "villain":
-        design["villain"] = True
-    return design

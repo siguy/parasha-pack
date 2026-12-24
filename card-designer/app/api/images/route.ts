@@ -12,6 +12,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs/promises';
 import path from 'path';
+import { findDeckDir } from '@/lib/api';
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -31,10 +32,10 @@ export async function GET(request: NextRequest) {
   }
 
   // Security: Prevent directory traversal
-  const safeDeck = deckStart.replace(/[^a-zA-Z0-9_-]/g, '');
-  const safePath = imagePath.replace(/\.\./g, '');
-
-  const fullPath = path.join(process.cwd(), 'content', safeDeck, safePath);
+  const deckDir = await findDeckDir(deckStart);
+  if (!deckDir) return new NextResponse('Deck not found', { status: 404 });
+  const fullPath = path.resolve(deckDir, imagePath);
+  if (!fullPath.startsWith(deckDir + path.sep)) return new NextResponse('Bad path', { status: 400 });
 
   try {
     const file = await fs.readFile(fullPath);

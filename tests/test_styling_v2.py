@@ -18,7 +18,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import character_library  # noqa: E402
 import generate_images  # noqa: E402
 import image_prompts  # noqa: E402
-import schema  # noqa: E402
 import style_config  # noqa: E402
 from generate_images import (assemble_references, build_generation_prompt,  # noqa: E402
                              log_generation, output_path_for, parse_args, resolve_run_mode)
@@ -29,8 +28,8 @@ from generate_images import (assemble_references, build_generation_prompt,  # no
 # ---------------------------------------------------------------------------
 
 def test_safety_rules_come_from_config():
-    assert schema.IMAGE_SAFETY_RULES == style_config.safety_rules()
-    assert any("God in human form" in rule for rule in schema.IMAGE_SAFETY_RULES)
+    assert image_prompts.IMAGE_SAFETY_RULES == style_config.safety_rules()
+    assert any("God in human form" in rule for rule in image_prompts.IMAGE_SAFETY_RULES)
 
 
 def test_image_prompts_reads_config():

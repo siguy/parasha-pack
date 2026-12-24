@@ -77,21 +77,6 @@ def test_validate_character_catches_bad_fields():
     assert any("visual_anchors" in p for p in problems)
 
 
-def test_legacy_helpers_read_from_library():
-    import schema
-    from image_prompts import get_character_style
-    assert schema.CHARACTER_DESIGNS["moshe"] is schema.CHARACTER_DESIGNS["moses"]
-    assert "three-cornered hat" in get_character_style("haman")
-
-
-def test_workflows_research_reads_library():
-    from workflows import list_available_characters, research_character
-    assert "adam" in list_available_characters()
-    research = research_character("Abraham")
-    assert research.name_he == "אַבְרָהָם"
-    assert research.key_stories
-
-
 # ---------------------------------------------------------------------------
 # load_reference_images: library first, deck manifest as fallback, max 4
 # ---------------------------------------------------------------------------
