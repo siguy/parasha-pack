@@ -1,0 +1,48 @@
+# Adam, the first person. Identity sheet generated 2026-10-05 (Phase 3.2).
+# Modesty (plan decision D3, Modern Orthodox): simple full-coverage tunic. No leaves, nothing revealing.
+key: adam
+name_en: Adam
+name_he: אָדָם
+gender: male
+role: hero
+canonical: true
+version: 1
+identity: identity.png
+identity_version: 2
+visual_anchors:
+  - young adult man with warm brown-olive skin
+  - short dark curly hair and a short dark beard
+  - simple modest oatmeal-and-clay earth-tone tunic, full coverage, long sleeves, knee length, with simple trousers
+  - barefoot or simple sandals
+  - friendly, gentle expression; "first people in a garden"
+personality: [curious, gentle, caring, friendly]
+props: []
+signature_poses:
+  - Kneeling to look closely at a plant or animal
+  - Pointing and naming an animal
+  - Watering or tending a young tree
+  - Smiling, arms relaxed, welcoming
+appears_in: [bereshit]
+source_notes: >
+  Visual anchors written by Claude for the Bereshit v3 deck (2026-10); Simon approved
+  the approach (Modern Orthodox modesty, plan decision D3). Identity sheet generated
+  2026-10-05 with generate_references.py (Nano Banana 2, 2K, 16:9, style plate
+  landscape as Image 1): 3-angle turnaround plus happy/curious/caring/surprised row,
+  no captions. Chosen identity_v2 (cartoon proportions closest to the Purim cast,
+  big friendly eyes, clear expressions); runner-up in alternates/identity_v1.png
+  (more realistic proportions, small eyes, flatter expressions).
+research:
+  biblical_refs: ["Genesis 1:26-31", "Genesis 2:7", "Genesis 2:15", "Genesis 2:18-20"]
+  key_stories:
+    - Hashem forms Adam from the earth and breathes life into him
+    - Adam is placed in the garden to work it and guard it
+    - Adam gives names to all the animals
+  relationships:
+    Chava: partner and helper
+  emotional_moments:
+    - {event: Waking up in a beautiful garden, emotion: wonder}
+    - {event: Naming the animals, emotion: curious and delighted}
+    - {event: Meeting Chava, emotion: happy, not alone anymore}
+  age_appropriate_summary: >-
+    Adam was the very first person. Hashem gave him a beautiful garden and asked
+    him to take care of it. He gave names to all the animals!

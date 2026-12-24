@@ -4,6 +4,186 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### v3 Follow-ups
+
+#### Changed
+- `scripts/sync_to_hub.py`: publishes every teacher PDF (cards letter PDF, `print/<id>-guide.pdf`, all `extras/*.pdf`) to the hub's `public/parashapacks/<id>/materials/` and writes a `materials` list (title, description, file, size, pages, category) into the site deck JSON, for the deck page's "Teacher materials" section. The letter PDF moved from `<id>/<id>-letter.pdf` to `<id>/materials/`. Pilot forms (`docs/pilot/`) are not per-deck and are not published.
+- `scripts/sync_to_hub.py`: validator errors now stop the sync (exit 1, nothing written) instead of only warning. `--allow-invalid` publishes anyway (needed for Terumah until its v3 rewrite).
+- `src/generate_images.py`: a full-deck run skips `home` cards and cards with no `image_prompt` (info log) instead of sending the home card's "No art" note to the API.
+
+#### Removed
+- `src/config.py`: unused 5×7-only print constants (`CARD_WIDTH`, `BLEED_PX`, ...) and the unused `CARD_STYLE` string. Print sizes live in `card-designer/print_formats.json`; art style in `style/style_config.yaml`.
+- Dead "run the validator only if `validate_deck.py` exists" branches in `assemble_deck.py` and `sync_to_hub.py`.
+
+#### Added
+- `todos/`: remaining review findings as file todos (see `todos/README.md`).
+
+### Docs: v3 Reconciliation + FOR_SIMON.md (Deck v3 Phase 4.4)
+
+#### Changed
+- Root `CLAUDE.md` and `README.md` rewritten for v3: 10/12 card counts, pipeline 00→06 + `assemble_deck.py` as the way to make a deck (with a README quick start), Nano Banana 2 at 2K/1K drafts, env vars table (`GEMINI_IMAGE_MODEL`, `PP_SPEND_LEDGER`, `PP_BUDGET_USD`, `HUB_DIR`, `CARD_DESIGNER_PORT`), letter default + 5×7 vendor print specs, export guard, PDF compression, extras/guide and hub sync commands, current directory tree.
+- `src/CLAUDE.md`: extras/guide modules and scripts listed; `generate_deck.py` and `workflows deck` marked legacy v2.
+- `decks/CLAUDE.md`: v3 deck folder tree (bereshit, purim, archive), pipeline-based deck creation, raw art 1792×2400, drafts, legacy `references/`, v3 feedback.json.
+- Agent docs: validator/guard/hub sync described as landed (no more "when it exists" / "parallel branch"), VISUAL_SPECS print table (letter + 5×7), v2-only export lessons labeled as history, new v3 export lessons (fail-loud overflow, no `-webkit-text-stroke`, compress PDFs). card-designer README: export guard, compression, worktree `node_modules` note.
+
+#### Added
+- **`FOR_SIMON.md`**: plain-language learning document about how and why the project was built.
+
+### Hub Sync (Phase 7.1)
+
+#### Added
+- **`scripts/sync_to_hub.py <deck_id>... [--hub PATH]`** (or `HUB_DIR` in `.env`): runs the validator (warn only), writes the deck JSON without `image_prompt`/`guide`, WebP fronts and backs (q82, ≤1600 px tall), the letter PDF, and merges `decks/index.json` in simonbrief-hub. Looks in `decks/` then `decks/archive/`. `tests/test_sync_to_hub.py`.
+
+### Purim Deck v3 (Phase 9)
+
+#### Changed
+- `decks/purim` rebuilt on pipeline v3 (`pipeline/00…06`, assembled): 16 → 12 cards (D1 holiday, home card added), Torah and Hebrew audit fixes (Haman's pride/anger, the verse "I will not bow", Esther's real courage, אַמִּיצָה / גִּבּוֹרָה, plural class Hebrew), 4 mitzvot on 3 tradition cards, Achaemenid story world (`story_world_setting: indoor`). All art at 2K (re-renders + new compositions). Editor 97.5%; validator 0 errors; letter + 5×7 PDFs. `research/purim.yaml` (JPS English for Esther).
+
+### Bereshit Deck v3 (Phase 6)
+
+#### Added
+- `decks/bereshit`: the first deck made end to end on pipeline v3 (10 cards incl. home), 9 Nano Banana 2 cards (2 drafts at 1K, final at 2K), full `guide` blocks, Editor 93.2%, letter + 5×7 PDFs. Exported PNGs gitignored (rebuild with the export).
+
+### Printable Extras, Part B: Coloring + Sequence, Sequencing Game, Teacher Guide Booklet, Pilot Kit (Phase 8.5, 8.7, 8.8, 8.10)
+
+#### Added
+- **`src/coloring.py`**: story-card line art via one Gemini edit call per card on `raw/story_N.png` (1K, thick outlines, ≤12 large regions asked for), cleaned with Pillow (threshold 200, MinFilter 5). Saved once to `decks/{id}/extras/art/coloring/`; `--redo` + `--hint` for a remake, `--contact-sheet`, `count_regions()` QA metric, cut-grid geometry helpers (`grid_cells`, `cut_lines`, `fits_on_page`).
+- **`coloring.pdf`** (3 pages): 2×2 line-art panels 3.75×4.5" in shuffled order with thick straight cut lines, Hebrew-over-English captions and 1–4 dot self-check tabs; a "story path" glue sheet with numbered, dotted boxes and arrows; a Days 1–7 strip for 6-year-olds built from the item line art (no AI).
+- **`sequencing.pdf`** (2 pages): 8 mini story cards 2.5×3.5" (two sets, composed from the raw art + titles so there's no number badge to give the order away), a "draw your favorite part" blank, a control strip in story order, and a rules card with Age 4 (3-card easy subset) / 5 / 6 ("what's missing?" hints from each card's Hebrew keyword) variations.
+- `extras.yaml` + schema: `coloring` (cards, page order, days strip) and `sequencing` (cards, copies, easy subset) sections, cross-checked in `extras_data.py`.
+- **`src/build_guide.py`** + `templates/guide/booklet.html` + `decks/bereshit/guide.yaml`: the 16-page letter teacher guide booklet `decks/bereshit/print/bereshit-guide.pdf`, laid out exactly per `guide_layout.yaml` (cover/how to use, week at a glance + anchor, parasha in brief, one page per card, if-they-ask, UDL adaptations, extras index, photocopiable family letter, sources). Fails on any page overflow or layout gap; verifies with pypdf that the page count equals the layout and each card's footer is on its `guide_ref.page`; compresses with `scripts/compress_pdf.py`; PNG previews in `print/previews/`. The family letter copies the 02b hard-question script word for word.
+- **`docs/pilot/`**: protocol README (3 classes × Bereshit + Noach, privacy rules, measures, signal → action table), `kit.yaml`, `daily_tick_grid.pdf` and `teacher_feedback_form.pdf` (8 questions) built by `src/build_pilot_kit.py`, `results_template.yaml`.
+- `tests/test_coloring_guide.py` (16 tests): cut-line geometry, caption/instruction limits, line-art binarization, region counting, booklet page map vs guide_refs, PDF page check, family-letter script match, pilot kit.
+
+### Printable Extras, Part A: Item Art, Bingo, I-spy, Match-it, Listen & Do (Phase 8.1–8.4, 8.6)
+
+#### Added
+- **`decks/bereshit/extras.yaml`** + **`schemas/extras.schema.json`**: 12 vocab items (Hebrew with nikud, CAPS-stress transliteration, item prompts), Shabbat-candles free space, bingo settings, I-spy zones and counts, match sets, Listen & Do objects and Level 1/2 directions. `src/extras_data.py` validates it (schema + cross-checks such as ≤3 Hebrew words in Listen & Do).
+- **`src/generate_items.py`**: per item a 1K color picture (object plate as labeled style ref), a line-art version via a Gemini edit call, cleaned to pure black/white with Pillow, and a transparent cutout. Shared items in `items/shared/`, deck-specific ones in `decks/{id}/extras/items/`. Reuses existing files; `--redo`, `--dry-run`, `--contact-sheet`.
+- **`src/generate_activities.py`** (Jinja2 templates in `templates/activities/`, Playwright → letter PDFs, PyMuPDF page-1 previews, overflow + font check):
+  - **Bingo** (`src/bingo.py`): 10 seeded 3×3 boards, any two share ≤6 items; 2000 simulated games per candidate set. Win rule **4 corners** (3-in-a-row with a free center wins on call 2–3). Bereshit: median first win 7, 1.19 simultaneous winners. Calling cards 4 per page.
+  - **I-spy** (`src/ispy.py`): AI background + item cutouts placed in code, so counts are exact: Easy 15 targets, Challenge 23 + 4 distractors; key strip, answer key, coloring version.
+  - **Match-it**: Set A picture↔picture, Set B picture↔Hebrew word, bonus Set C day↔creation; 12 × 2.5" cards per page, star-pattern backs.
+  - **Listen & Do**: line-art scene, 2 drawing boxes, teacher script (Level 1/2, ⏸ wait markers, Hebrew echo), drawn answer keys.
+- `docs/extras.md` (teachers + Simon), `tests/test_extras.py`.
+- `requirements.txt`: Jinja2, numpy, playwright, PyMuPDF.
+
+### Print PDF Compression
+
+#### Added
+- **`scripts/compress_pdf.py`**: re-encodes every embedded image in a PDF as JPEG (default quality 88, `--quality`) at the same pixel size, so print DPI is unchanged; rewrites in place via a temp file. Bereshit PDFs: 57.5 MB → 6.2 MB (letter), 57.4 MB → 6.1 MB (5x7).
+- `tests/test_compress_pdf.py`. `pypdf` added to requirements.txt.
+
+#### Changed
+- `card-designer/scripts/export-deck.ts` runs the compressor after each `--pdf` export (best-effort: warns if python3/pypdf is missing). New `--no-compress` flag keeps lossless PNG art.
+
+### Agent Pipeline v3 (Deck v3 Phase 4)
+
+#### Added
+- **New agents:** `00-series-planner` (owns `series.yaml`: middah, power word, review words, characters, sensitivities, holiday placement), `02b-sensitivity-reviewer` (★ checkpoint: per-card ok / reframe / guide-only / skip verdicts and scripted "if they ask" answers), `05b-image-qa` (★ vision rubric, flag-only, draft picks, contact sheets).
+- **Rubrics:** `agents/rubrics/image_qa.yaml` (11 criteria scored 0–2; pass = no 0s and ≥16/22) and `agents/rubrics/editor.yaml` (content 30, Torah accuracy 25, Hebrew 20, art 15, print 10; pass ≥80% with no blocking 0s or critical issues).
+- **Per-step schemas** `schemas/pipeline/{00-series,01-research,02-structure,02b-sensitivity,03-content,05-visual,05b-image-qa,06-editor}.schema.json`. 03 reuses the `back`/`guide` definitions from `deck.v3.schema.json`.
+- **`src/assemble_deck.py`**: merges `decks/{id}/pipeline/*.yaml` into `deck.json` (structure from 02, content from 03, prompts from 05, picks from 05b), after schema and cross-file checks (D1 card count, approved 02b checkpoint, minutes/core owned by 02, library characters, Image QA totals). Runs `src/validate_deck.py` when it exists.
+- **`src/contact_sheet.py`**: `make_contact_sheet(paths, labels, out_path, cols)` for Image QA and identity reviews.
+- Tests: `tests/test_assemble_deck.py` (fixture `tests/fixtures/pipeline_min/`), `tests/test_contact_sheet.py`. `jsonschema` added to requirements.txt.
+
+#### Changed
+- **01 Torah Scholar** reads `research/{parasha}.yaml` (fetches it if missing), cites a verse for every claim, labels pshat vs midrash ("Our Sages teach…"), flags hard passages.
+- **02 Curriculum Designer**: D1 (10 standard / 12 holiday, home card included), one focal incident, ★core cards, 5-day `week_plan`, `story_world_setting`.
+- **03 Content Writer** now writes English **and** Hebrew (v3 backs, guide blocks, home card; nikud, gender agreement, plural second person, CAPS stress). `04-hebrew-expert.md` removed.
+- **05 Visual Director** updated for styling v2 (plates, `continuity_ref`, library keys ≤4, natural title zone, central 90%, villain posture, modern diversity, Hashem only as light, draft → final).
+- **06 Editor** is a scored rubric; it must run the validator and drafts `feedback.json`.
+- `07-card-designer.md` moved to `agents/tools/card-designer.md` (sync → export letter / `--format 5x7` / `--pdf` → `scripts/sync_to_hub.py`).
+- Docs: `agents/AGENTS.md`, `AGENT_PIPELINE.md`, `README.md` rewritten for v3; `CARD_SPECS.md` card counts (10/12) and week flow; `LESSONS_LEARNED.md` overnight lessons; root and `src/` CLAUDE.md.
+
+### Deck Validator, Hebrew Gender Check, Export Overflow Guard (Phase 2)
+
+#### Added
+- **`src/validate_deck.py`** — checks a v3 deck: JSON Schema, word budgets (objective ≤10, say ≤50 spoken words, cues ≤25, ask ≤2×12), card count and types (10 standard / 12 holiday), characters vs. the library (≤4 per card, named characters listed), nikud, unpointed/pointed match, **Hebrew grammatical gender vs. character gender**, deck-order words in transitions, non-scene prompt terms, God depiction, guide page numbers. `--strict`, `--json`; exit 1 on errors; failures logged to `project.log`.
+- **`src/hebrew_gender.yaml`** — 12 masculine/feminine pairs (אַמִּיץ/אַמִּיצָה …) plus fallback character genders.
+- **`guide_layout.yaml`** — fixed letter-size teacher-guide page map for standard and holiday decks (D5).
+- **Export guard** in `card-designer/scripts/export-deck.ts` — runs the validator first (`--skip-validate`), then fails the export on any `.pp-card .body` overflow or text outside the safe zone, listing card/side/format/px (`--allow-overflow`).
+- Schema: optional deck `story_world_setting`, card `style_plate` and `continuity_ref`.
+- Tests: `tests/test_validate_deck.py` + fixtures (valid deck, broken deck, tiny character library); `card-designer/lib/markup.test.ts` (`npm test`, Node's built-in runner via tsx).
+- `jsonschema` and `PyYAML` in `requirements.txt`.
+
+#### Changed
+- 5×7 front titles start at 5% (were 3.5%): the guard found them 2px above the safe line. `decks/bereshit/print/bereshit-5x7.pdf` re-exported.
+- review-site deck registry moved to `decks/registry.json` (where `app.js` looks), paths relative to `decks/`, Bereshit added.
+- review-site `/api/resume` returns a clear "not supported" error instead of launching the nonexistent `workflows deck --auto --resume`.
+
+#### Removed
+- `decks/purim/raw-v1-borders/`, `*_pre_hero.png` (decks + card-designer content), `decks/archive/yitro/deck_v1_backup.json`, `decks/archive/approval_stats.yaml`.
+
+---
+
+### Styling System v2: Style Plates, Labeled References, Draft → Final (Deck v3 Phase 5.0–5.3, 3.2)
+
+The art style is unchanged (Simon: keep the Purim look). These changes are about consistency and process.
+
+#### Added
+- **Series style plates** in `style/plates/` (landscape, interior, object, classroom, made from the Purim art and approved by Simon), with alternates and `style/README.md`.
+- **`style/style_config.yaml`**: one source for the style anchors (old `STYLE_ANCHORS_V2`, word for word), safety rules (moved from `schema.IMAGE_SAFETY_RULES`), modern-world rules, composition per card type, plate mapping, limits (4 character refs, 3 style refs) and `prompt_version: "v2.0"`. Loader: `src/style_config.py`.
+- **`assemble_references()`**: reference images go in a fixed, labeled order (style plates → draft → `continuity_ref` → character identity sheets, max 4), and the prompt opens with a `=== REFERENCE IMAGES ===` block naming each one. Big references are shrunk to 1536px JPEG.
+- **Locked character anchors** from `characters/{key}/character.yaml` are added to the prompt automatically.
+- **Deck palette**: `palette` (5 hex colors) in deck.json adds a "Deck palette accents" line.
+- **Draft → final**: `--draft` (1K, 2 variants, `raw/drafts/{card_id}_d{n}.png`) and `--final --from-draft` (2K, draft passed as a composition reference).
+- **Spend ledger** (`src/spend_ledger.py`): with `PP_SPEND_LEDGER` set, every image call is recorded; with `PP_BUDGET_USD`, calls are refused once the total reaches the budget. Prices: `config.IMAGE_PRICE_USD`.
+- **Identity sheets in the library**: `generate_references.py --character {key} --versions 2` writes `characters/{key}/identity_vN.png` (turnaround + expression row, no text, style plate as Image 1); `--accept vN` promotes one to `identity.png` and moves the rest to `alternates/`.
+- **Adam and Chava identity sheets** (4 calls at 2K, $0.40). The chosen sheets are v2; v1 is in `alternates/`.
+- Tests: `tests/test_styling_v2.py`, `tests/test_spend_ledger.py`, `tests/test_generate_references.py`.
+
+#### Changed
+- Composition (plan 5.2): the "darker lower-left" lines are gone. In their place: a simple ground plane, a natural title area at the top ("no hard band or border", with no percentages), key subjects in the central 90% of the width, and at most 5 figures in focus.
+- Modern world now spells out:
+  - a named diverse Jewish mix: Ashkenazi, Sephardi/Mizrahi and Ethiopian
+  - every boy wears a kippah; girls never do
+  - a megillah is drawn without twin rollers
+- Safety now adds a villain-posture rule: no pointing, no snarling; sulky or comic instead.
+- `generations.jsonl` gains `prompt_version`, `references` and `output_file`.
+- The per-deck `style_hero.png` is now only a fallback for when no plates exist.
+- `workflows/character.py` now writes identity sheets to `characters/{key}/`.
+- Esther's identity sheet had a caption strip, now cropped off. The original is in `characters/esther/alternates/`.
+
+### Shared Character Library, Year Plan, Sefaria Research Cache (Deck v3 Phase 3)
+
+#### Added
+- **`characters/` library** — one folder per character with `character.yaml` (gender, role, canonical, version, locked `visual_anchors`, research notes) and `identity.png`. Migrated Moses, Yitro, Miriam (with expressions/poses/turnaround sheets), Esther, Mordechai, Haman, Achashverosh. Adam and Chava have locked modest-tunic anchors but no identity sheet yet. Avraham, Sarah and Pharaoh are drafts (`canonical: false`).
+- **`src/character_library.py`** — `load_character`, `list_characters`, `identity_path`, `visual_anchor_text`, `validate_character`, alias map (`abraham` → `avraham`, `moshe` → `moses`).
+- **`series.yaml`** — all 66 decks (54 parshiyot by book + 12 holidays). Filled: Rosh Hashanah, Yom Kippur, Sukkot, Simchat Torah, Bereshit, Noach, Lech Lecha, Purim. **`src/series.py`** validates ids, statuses, middot (read from `docs/policies/values-spine.md`) and the no-repeat-within-4 rule.
+- **Sefaria research cache** — `sefaria_client.fetch_parasha_research()` writes `research/{parasha}.yaml` (EN Metsudah CC-BY, HE Tanach with Nikkud PD). `research/bereshit.yaml` holds 10 key verse ranges plus Rashi 1:1, Kohelet Rabbah 7:13 and a Sanhedrin 37a pointer.
+- `python -m workflows ...` entry point (the old `python workflows.py` stopped working when it became a package).
+- PyYAML in `requirements.txt`. Tests: `tests/test_character_library.py`, `tests/test_series.py`, `tests/test_sefaria_research.py`.
+
+#### Changed
+- **`load_reference_images()`** looks up each character in `characters/` first, falls back to the deck manifest with a warning, and sends at most 4 character refs (extras logged as an error).
+- **Retired duplicate character data** — `CHARACTER_DATABASE` (workflows/research.py) and `DEFAULT_DESIGNS` (workflows/character.py) removed; workflows read the library. `schema.CHARACTER_DESIGNS` is now built from the library (the `israelites` group entry was dropped).
+- Docs: CLAUDE.md, src/CLAUDE.md, agents/VISUAL_SPECS.md, AGENT_PIPELINE.md, 05-visual-director.md, 07-card-designer.md point at `characters/`.
+
+### Deck v3 — Letter-Size Cards, Single CardBack, Duplex PDF Export (Phase 1)
+
+#### Added
+- **`schemas/deck.v3.schema.json`** — v3 deck format: deck `value`, `palette`, `web_theme`, `week_plan`; each card has a `back` (objective, say with `**bold**`/`[cue]` markup, ask with types, hebrew, minutes, core, transition, guide_ref, plus trio/faces/home extras) and a `guide` (pshat, sages, hard questions, adapt, extend, tip). No field aliases.
+- **`src/migrate_v2_to_v3.py`** — mechanical v2 → v3 migration (rewrites in place, lists every field it could not map). Run on Purim and Terumah; both are over the v3 word budgets until rewritten.
+- **`decks/bereshit/deck.json`** — first v3 deck (10 cards incl. home card), content from `docs/mockups/bereshit-v3.html`. Guide fields and image prompts are TODO stubs.
+- **`card-designer/print_formats.json`** — `letter` (default, 8.5×11, 0.3" margin) and `5x7` (5.25×7.25 with 0.125" bleed, 0.25" safe zone).
+- **Export `--format letter|5x7` and `--pdf`** — duplex PDF (front1, back1, front2…) to `decks/<id>/print/<id>-<format>.pdf` via Playwright `page.pdf()`; PNGs at 300 DPI.
+- **`/print/[deckId]`** page (one sheet per page) used by both PDF and PNG export.
+- SVG type icons and feeling faces; drawn home-card front; palette placeholder for cards without art.
+
+#### Changed
+- **One `CardBack.tsx` and one `CardFront.tsx`** replace the 12 per-type components; per-type differences live in `lib/cardTypes.ts`. v3 palette (AA contrast; Tradition is now teal).
+- All card sizes in container units (`cqw`) so one layout serves letter, 5×7 and screen.
+- Card text is never clipped (`overflow-hidden` removed); over-budget backs spill visibly.
+- `types/card.ts` / `lib/api.ts` read v3 only; the home page lists decks from `content/` (no hardcoded `terumah`).
+- `sync-deck.sh` uses `rsync -a --delete` for `raw/` and `references/` and runs from any directory.
+- Title shadows on fronts have no blur (blurred shadows print as black boxes in macOS Preview).
+
+#### Removed
+- v2-only design editor (`app/design/*`, `components/editor/*`, `app/api/config`, `layout_settings.json`), `FitText`, `ExportControls`, `ScaledBack`, `CardBackFrame`, `BackSection`, `app/export/*`.
+
+---
+
 ### Card Front Gradient & FitText Overhaul
 
 Standardized title readability gradients, fixed FitText measurement for letter-spacing, and cleaned up export pipeline.

@@ -67,16 +67,17 @@ Think: Colorful children's book illustration meets educational flashcard.
 
 ## Print Specifications
 
-| Spec | Value |
-|------|-------|
-| Card Size | 5" x 7" (127 x 178 mm) |
-| Resolution | 300 DPI |
-| Pixel Size | 1500 x 2100 px |
-| Bleed | 0.125" (3mm / 38px) |
-| Corner Radius | 8-10px |
-| Border Width | 8px |
-| Paper | 350gsm cardstock |
-| Finish | Matte lamination |
+Defined once in `card-designer/print_formats.json`.
+
+| Spec | Letter (default) | 5x7 (optional vendor) |
+|------|------------------|-----------------------|
+| Sheet | 8.5" x 11" | 5.25" x 7.25" (5x7 trim + 0.125" bleed) |
+| Margin / safe zone | 0.3" white margin, no bleed | bleed in the card color, text 0.25" inside the trim |
+| Printer | home/school, duplex, flip on long edge, "actual size" | print shop (cardstock, matte) |
+| Card PNG @ 300 DPI | 2375 x 3125 px | 1500 x 2100 px |
+| Raw AI art | 1792 x 2400 px (2K, 3:4) | same art, cropped |
+
+Keep key subjects in the central 90% of the width so the art works for both crops.
 
 ---
 
@@ -109,104 +110,57 @@ Think: Colorful children's book illustration meets educational flashcard.
 
 ## Character Identity System
 
-### Single Source of Truth
+### Single Source of Truth: `characters/`
 
-Each character has ONE identity reference image (`{character}_identity.png`) that serves as the visual anchor for all card generations.
+Every character lives in the shared library at **`characters/{key}/`** (see `characters/README.md`):
+
+- `character.yaml`: gender, role (hero/villain/neutral), canonical flag, version, and the
+  **locked `visual_anchors`** (age, skin, hair, beard, headwear, clothing colors)
+- `identity.png`: the ONE identity image used as the visual anchor for all card generations
+
+The tables that used to live here are now the `visual_anchors` in each `character.yaml`.
+**Edit the yaml, not this doc.**
 
 **Why identity-only?** Multiple reference sheets generated independently from text produced inconsistent character interpretations.
 
 ### How It Works
 
-1. Identity image is base64-encoded and passed to API with each card generation
-2. Card prompts include character descriptions to reinforce visual features
-3. The API uses both image reference AND text description for consistency
+1. `assemble_references()` looks up each key in `characters_in_scene` in `characters/` first,
+   falling back to the deck's `references/manifest.json` (with a logged warning)
+2. Identity images are passed to the API after the style plates (max **4** character refs per image),
+   each labeled "{Name} identity sheet — match face, hair, clothing exactly"
+3. The locked anchors (`character_library.visual_anchor_text(key)`) are **added to the prompt
+   automatically** for every character in `characters_in_scene`. Scene prompts only need pose,
+   action and emotion.
 
 ### Character Review Checkpoint
 
 Before finalizing a new character identity:
 
-1. Generate 2+ identity versions with variations
-2. User reviews and selects preferred version
-3. Rename selected to canonical: `{character}_identity.png`
-4. Update `references/manifest.json`
+1. Create `characters/{key}/character.yaml` with `identity: null`, `canonical: false`
+2. Generate 2+ identity versions (3-angle turnaround + expression row, plain background, **no caption text**):
+   `cd src && python generate_references.py --character {key} --versions 2` → `identity_v1.png`, `identity_v2.png`
+3. User reviews and selects preferred version
+4. `python generate_references.py --character {key} --accept vN` → `identity.png` (others to `alternates/`,
+   `character.yaml` updated); then set `canonical: true`
 
-### manifest.json Structure
+### Library contents
 
-```json
-{
-  "moses": {
-    "identity": "decks/yitro/references/moses_identity.png"
-  },
-  "esther": {
-    "identity": "decks/purim/references/esther_identity.png"
-  }
-}
-```
+| Key | Role | Identity sheet | Headline anchors |
+|-----|------|----------------|------------------|
+| moses | hero | yes | blue flowing head covering, short dark beard with gray, blue robe over cream, shepherd's staff |
+| yitro | hero | yes | elderly, long white-gray beard, olive-tan head covering, rust vest with geometric trim, staff |
+| miriam | hero | yes | light-blue head scarf, long dark wavy hair, blue dress with purple zigzag trim, tambourine |
+| esther | hero | yes | royal-blue modest head covering, thin gold tiara, royal purple gown |
+| mordechai | hero | yes | striped cream-and-brown headwrap, full gray-brown beard, brown striped robe, cream shawl |
+| haman | villain | yes | three-cornered hat, pointed goatee, muted dusty purple/gray, arms crossed (not scary) |
+| achashverosh | neutral | yes | blue turban under gold crown with red jewel, bushy beard, red robe with gold trim |
+| adam | hero | yes | young adult man, short dark curly hair, short beard, modest oatmeal/clay full-coverage tunic |
+| chava | hero | yes | young adult woman, long dark wavy hair loosely tied, modest sage-green full-coverage tunic dress |
+| avraham, sarah, pharaoh | — | not yet | drafts (`canonical: false`) |
 
----
-
-## Established Character Designs
-
-### Moses (מֹשֶׁה)
-| Feature | Description |
-|---------|-------------|
-| Age | Middle-aged |
-| Skin | Warm brown |
-| Eyes | Kind, gentle |
-| Beard | Short dark with some gray |
-| Head | ALWAYS wears covering (cloth wrap/turban) |
-| Clothing | Blue and cream robes |
-| Props | Wooden shepherd's staff |
-| Expression | Calm, patient, caring |
-
-### Yitro (יִתְרוֹ)
-| Feature | Description |
-|---------|-------------|
-| Age | Elderly |
-| Skin | Warm tones |
-| Eyes | Twinkling, wise |
-| Beard | Long flowing white/gray |
-| Clothing | Earth-toned desert robes (browns, tans, red/gold accents) |
-| Props | Walking stick |
-| Expression | Grandfatherly warm smile |
-
-### Esther (אֶסְתֵּר)
-| Feature | Description |
-|---------|-------------|
-| Age | Young woman |
-| Skin | Warm olive |
-| Eyes | Large, kind, brown |
-| Hair | Long dark with elegant modest head covering |
-| Clothing | Royal purple and blue flowing dress, simple gold tiara |
-| Expression | Gentle, determined |
-
-### Mordechai (מׇרְדְּכַי)
-| Feature | Description |
-|---------|-------------|
-| Age | Older man |
-| Skin | Warm brown |
-| Eyes | Kind, wise |
-| Beard | Full gray-brown |
-| Head | Jewish head covering (kippah or cloth wrap) |
-| Clothing | Modest robes in earth tones (browns, creams, subtle blues) |
-| Expression | Dignified, grandfatherly warmth |
-
-### Haman (הָמָן) - Villain
-| Feature | Description |
-|---------|-------------|
-| Facial Hair | DARK POINTED GOATEE WITH CONNECTED MUSTACHE |
-| Hat | DISTINCTIVE THREE-CORNERED HAT (hamantaschen shape) |
-| Expression | Pouty, frustrated, jealous (NOT scary) |
-| Clothing | Persian style, MUTED dusty purple and gray-brown |
-| Posture | Arms crossed, shoulders hunched, turned away |
-
-### Achashverosh (אֲחַשְׁוֵרוֹשׁ) - Misguided
-| Feature | Description |
-|---------|-------------|
-| Crown | Large, ornate |
-| Clothing | Royal Persian robes in golds and reds |
-| Expression | Confused, bewildered, distracted |
-| Style | Somewhat cartoonish, comedic |
+**Modesty (decision D3, Modern Orthodox):** all characters fully covered; Adam and Chava wear simple
+modest tunics, never leaves or anything revealing.
 
 ---
 
@@ -282,18 +236,64 @@ The Torah Scholar determines the story world setting as part of research. It is 
 
 ### What `build_generation_prompt()` adds automatically
 
-1. `STYLE_ANCHORS_V2` — Children's illustration style, anatomy rules
-2. **World style** — `MODERN_WORLD_STYLE` for connection/tradition, `story_world` for all others
-3. `SAFETY_PROMPT` — Content restrictions (no God in human form, etc.)
+All of this text lives in **`style/style_config.yaml`** (one source for the prompt builder, this
+agent pipeline and Image QA). Bump its `prompt_version` when you change it on purpose.
+
+0. `=== REFERENCE IMAGES ===` — one numbered label per reference image (see below)
+1. `STYLE_ANCHORS_V2` — Children's illustration style, anatomy rules (the Purim look, unchanged)
+2. **World style** — `MODERN_WORLD_STYLE` for connection/tradition, `story_world` for all others,
+   plus `Deck palette accents: …` when deck.json has a 5-color `palette`
+3. `SAFETY_PROMPT` — Content restrictions (no God in human form, villains sulky/comic, etc.)
 4. Scene description — passed through unchanged from deck.json
-5. `COMPOSITION_GUIDANCE[card_type]` — Per-card-type cinematography
+4a. Locked character anchors for each key in `characters_in_scene`
+5. `COMPOSITION_GUIDANCE[card_type]` — Per-card-type cinematography, plus: the top of the scene
+   continues naturally with no hard band (title area), key subjects in the central 90% of the width,
+   at most 5 figures in focus, a simple low-detail ground plane. (No more "darker lower-left".)
 6. `COMPOSITION_SUFFIX` — No text, no borders rules
+
+Modern-world rules now name the mix explicitly: Ashkenazi, Sephardi/Mizrahi (olive to brown skin)
+and Ethiopian people in every group scene; every boy wears a kippah, girls never do; a megillah is
+a single scroll without twin wooden rollers.
+
+---
+
+## Style Plates and Reference Order
+
+**Style plates** (`style/plates/`, see `style/README.md`) are 4 character-free images made from the
+Purim art: `landscape`, `interior`, `object`, `classroom`. One is sent first with every card, labeled
+"style plate (match art style only, not content)". They replace the per-deck `style_hero.png`
+(now only a fallback when no plates exist).
+
+| Card type | Plate |
+|-----------|-------|
+| connection, tradition | classroom |
+| anchor, power_word | object |
+| spotlight, story | deck `story_world_setting`: outdoor → landscape, indoor → interior (default landscape) |
+
+A card can override with `style_plate` (a name or a list, max 3).
+
+**Reference images are always sent in this order**, each named in the prompt:
+
+1. Style plate(s)
+2. Chosen draft composition (only for `--final --from-draft`)
+3. Continuity reference (`continuity_ref`: an earlier card's raw image, for the same place)
+4. Character identity sheets (max 4)
+
+### Draft → final
+
+1. `generate_images.py --card story_1 --draft` → two 1K drafts in `raw/drafts/story_1_d1.png`, `_d2.png` ($0.067 each)
+2. Simon picks one.
+3. `generate_images.py --final --from-draft raw/drafts/story_1_d2.png` → the 2K final at `raw/story_1.png`
+   ($0.101), with the draft labeled "re-render this exact composition at full detail in the same style".
+
+Every call goes to `raw/generations.jsonl` with `prompt_version` and the labeled `references`,
+and (when `PP_SPEND_LEDGER` is set) to the spend ledger, which refuses calls past `PP_BUDGET_USD`.
 
 ### Prompt Gotchas
 
 | Issue | Solution |
 |-------|----------|
-| Wrong character appears | Only include character refs in manifest for characters IN the deck |
+| Wrong character appears | List only the characters actually in the scene in `characters_in_scene` |
 | Scene too busy | Keep to 5-7 visual elements maximum |
 | Text appears in image | Check that scene prompt has no `=== STYLE ===` or other system sections |
 
@@ -301,6 +301,7 @@ The Torah Scholar determines the story world setting as part of research. It is 
 
 ## Reference Files
 
-- Character identities: `decks/{deck}/references/{character}_identity.png`
-- Manifest: `decks/{deck}/references/manifest.json`
-- Card images: `decks/{deck}/images/{card_id}.png`
+- Character library: `characters/{key}/character.yaml` + `characters/{key}/identity.png`
+- Style plates + style config: `style/plates/*.png`, `style/style_config.yaml`
+- Deck manifest (legacy style hero, legacy character fallback): `decks/{deck}/references/manifest.json`
+- Raw art: `decks/{deck}/raw/{card_id}.png`; card images: `decks/{deck}/images/{card_id}.png`
