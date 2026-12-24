@@ -366,3 +366,23 @@ def test_cli_dry_run_writes_nothing(deck_dir, tmp_path, monkeypatch):
     monkeypatch.setattr(assemble_deck, "PROJECT_LOG", tmp_path / "project.log")  # keep the real log clean
     assert assemble_deck.main([str(deck_dir), "--dry-run"]) == 0
     assert not (deck_dir / "deck.json").exists()
+
+
+def test_image_qa_pick_is_judged_by_its_scored_final(rubric):
+    """The final is what gets printed: it decides once it is scored; before that, the chosen draft does."""
+    def warnings(rows):
+        qa = {"rubric_version": "1.0", "images": [], "picks": [
+            {"card_id": "story_1", "chosen_draft": "d1.png", "final": "final.png", "decided_by": "simon", "reason": ""}]}
+        ids = [c["id"] for c in rubric["criteria"]]
+        for file, good in rows.items():
+            scores = {**dict.fromkeys(ids, 2), "anatomy": 2 if good else 0}
+            qa["images"].append({"card_id": "story_1", "file": file, "scores": scores,
+                                 "total": sum(scores.values()), "pass": good})
+        report = assemble_deck.Report()
+        assemble_deck.check_image_qa(qa, report)
+        assert not report.errors
+        return report.warnings
+
+    assert warnings({"d1.png": False, "final.png": True}) == []
+    assert "final.png" in warnings({"d1.png": True, "final.png": False})[0]
+    assert "d1.png" in warnings({"d1.png": False})[0]

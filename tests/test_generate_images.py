@@ -254,3 +254,11 @@ def test_exclusions_are_listed_in_the_prompt():
     assert "- No water or sea" in block and "- No the sun" in block
     assert prompt.index("=== SCENE ===") < prompt.index("=== LEAVE OUT")
     assert "LEAVE OUT" not in generate_images.build_generation_prompt("A garden.", "story")
+
+
+def test_placeholder_prompts_are_never_generated():
+    """A failed `check` leaves TODO prompts in deck.json: don't pay for pictures of nothing."""
+    import assemble_deck
+    card = {"card_id": "story_1", "card_type": "story", "image_prompt": assemble_deck.PLACEHOLDER_PROMPT}
+    assert "placeholder" in generate_images.no_art_reason(card)
+    assert generate_images.no_art_reason({**card, "image_prompt": "A big hug"}) is None

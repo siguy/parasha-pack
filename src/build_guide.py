@@ -56,7 +56,7 @@ THUMB_PX = 640
 
 SLOT_NAMES = {"anchor": "Anchor", "spotlight": "Spotlight", "story": "Story", "connection": "Connection",
               "power_word": "Power word", "home": "Home card", "tradition": "Tradition"}
-FIXED_NAMES = {"cover": "How to use", "overview": "Bereshit in brief", "hard_questions": "If they ask",
+FIXED_NAMES = {"cover": "How to use", "overview": "The parasha in brief", "hard_questions": "If they ask",
                "adaptations": "Adaptations", "extras_index": "Extras", "family_letter": "Family letter",
                "sources": "Sources"}
 
@@ -280,7 +280,8 @@ class Guide:
             names += [f"{self.slot(c)}: {self.title(c)}" for c in page["cards"]
                       if not page["fixed"] or c != "home_1"]
             toc.append({"n": page["n"], "name": " · ".join(names)})
-        return {"how_to_use": [script_html(t) for t in self.extra.get("how_to_use", [])], "toc": toc,
+        return {"example": script_html(self.extra["script_example"]),
+                "how_to_use": [script_html(t) for t in self.extra.get("how_to_use", [])], "toc": toc,
                 "value": self.deck["value"]}
 
     def overview(self) -> dict:
@@ -326,7 +327,7 @@ class Guide:
         question = matches[0]
         activities = home.get("try_at_home", [])
         activity = activities[letter.get("activity_from_home_card", 0)] if activities else None
-        return {"learned": [hebrew_html(t) for t in letter["learned"]], "value": self.deck["value"],
+        return {"intro": letter["intro"], "learned": [hebrew_html(t) for t in letter["learned"]], "value": self.deck["value"],
                 "word": home.get("hebrew") or self.series.get("power_word"),
                 "review": letter.get("review_words", []), "song": hebrew_html(letter["song"]),
                 "activity": activity and {"text": hebrew_html(activity["text"]), "tag": activity.get("tag", "")},

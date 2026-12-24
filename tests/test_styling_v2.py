@@ -308,3 +308,10 @@ def test_generation_log_has_prompt_version_and_references(deck_path):
     assert record["prompt_version"] == "v2.0"
     assert record["references"] == refs
     assert record["output_file"] == "raw/drafts/story_1_d1.png"
+
+
+def test_modern_world_can_be_chosen_for_a_story_world_card():
+    kwargs = dict(story_world="Ancient Egypt")
+    assert "Ancient Egypt" in build_generation_prompt("scene", "power_word", **kwargs)
+    modern = build_generation_prompt("scene", "power_word", modern_world=True, **kwargs)
+    assert "MODERN ORTHODOX JEWISH COMMUNITY" in modern and "Ancient Egypt" not in modern

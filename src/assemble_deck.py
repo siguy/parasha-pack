@@ -275,10 +275,12 @@ def check_image_qa(image_qa: dict, report: Report, sequence_story_ids: set = fro
         total, passed = image_qa_result(row["scores"], rubric)
         if total != row["total"] or passed != row["pass"]:
             report.error(f"{label}: total/pass say {row['total']}/{row['pass']} but the scores give {total}/{passed}")
-    passed_files = {r["file"] for r in image_qa["images"] if r["pass"]}
+    passed_by_file = {r["file"]: r["pass"] for r in image_qa["images"]}
     for pick in image_qa["picks"]:
-        if pick["chosen_draft"] not in passed_files:
-            report.warn(f"05b-image-qa: {pick['card_id']} pick {pick['chosen_draft']} did not pass QA (flag-only)")
+        # The final is what gets printed, so once it is scored it decides; before that, the draft does.
+        file = pick["final"] if pick.get("final") in passed_by_file else pick["chosen_draft"]
+        if not passed_by_file.get(file):
+            report.warn(f"05b-image-qa: {pick['card_id']} pick {file} did not pass QA (flag-only)")
         if pick["decided_by"] == "pending":
             report.warn(f"05b-image-qa: {pick['card_id']} pick is still pending")
 

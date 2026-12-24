@@ -78,7 +78,8 @@ def build_generation_prompt(scene_prompt: str, card_type: str, story_world: str 
                             palette: list = None,
                             anchor_keys: list = None,
                             reference_labels: list = None,
-                            exclude: list = None) -> str:
+                            exclude: list = None,
+                            modern_world: bool = False) -> str:
     """
     Build a complete generation prompt by layering system concerns onto a scene description.
 
@@ -109,6 +110,7 @@ def build_generation_prompt(scene_prompt: str, card_type: str, story_world: str 
         anchor_keys: Character keys whose locked anchors should be added (characters_in_scene)
         reference_labels: Labels of the reference images, in the order they are sent
         exclude: Things the picture must not show (card.exclude, from the text map's not_in_text)
+        modern_world: Use the modern setting even if the card type normally uses the story world
 
     Returns:
         Complete prompt with all system layers applied
@@ -134,7 +136,7 @@ def build_generation_prompt(scene_prompt: str, card_type: str, story_world: str 
     parts.append(f"=== STYLE ===\n{STYLE_ANCHORS_V2.strip()}")
 
     # 2. World style (modern or story, based on card type) + optional deck palette
-    if card_type in modern_world_cards:
+    if modern_world or card_type in modern_world_cards:
         world = MODERN_WORLD_STYLE.strip()
         parts.append(f"{world}\n\n{palette_line}" if palette_line else world)
     elif story_world:
@@ -706,6 +708,8 @@ def no_art_reason(card: dict) -> str | None:
         return f"{card['card_type']} card (front drawn by the Card Designer)"
     if not card.get("image_prompt", "").strip():
         return "no image_prompt"
+    if str(card.get("image_prompt")).startswith("TODO"):
+        return "placeholder prompt: run `deck.py check` until it passes, then generate"
     return None
 
 
@@ -819,6 +823,7 @@ def main(argv=None):
                 anchor_keys=card.get("characters_in_scene") or [],
                 reference_labels=refs["labels"],
                 exclude=card.get("exclude") or [],
+                modern_world=card.get("style_plate") == "classroom",
             )
         save_prompt_sidecar(deck_path, card_id, prompt)
 

@@ -166,7 +166,7 @@
   <div><h2>How to use this guide</h2><ul>{% for t in d.how_to_use %}<li>{{ t|safe }}</li>{% endfor %}</ul></div>
   <div class="legend">
     <div class="box line"><h3>Reading a card back</h3><b class="say">Bold = what you say.</b> <span class="do">[Brackets = what you do.]</span><br>
-      Example: <b class="say">Day 1: light!</b> <span class="do">[Open hands wide]</span></div>
+      Example: {{ d.example|safe }}</div>
     <div class="box line"><h3>On every card page</h3>What the Torah says (with verses) · Our Sages teach · If they ask · See / Do / Join · Extend · Tip</div>
   </div>
   <div><h2>What's inside</h2><div class="toc">{% for t in d.toc %}<div><span class="n">p.{{ t.n }}</span>{{ t.name }}</div>{% endfor %}</div></div>
@@ -213,14 +213,15 @@
 
 {% elif p.kind == "extras_index" %}
   {{ head("Printables", "Extras index") }}
-  <p>All files are letter size. Print at “Actual size” (100%). Cardstock makes cards last longer.</p>
+  {% if p.data %}<p>All files are letter size. Print at “Actual size” (100%). Cardstock makes cards last longer.</p>
   <table><tr><th>Extra</th><th>Cards used</th><th>Materials</th><th>Min</th><th>Best day</th><th>File</th></tr>
   {% for e in p.data %}<tr><td><b>{{ e.name }}</b></td><td>{{ e.cards|join(", ") }}</td><td>{{ e.materials }}</td><td>{{ e.minutes }}</td><td>{{ e.best_day_label }}</td><td class="refs">{{ e.file_label }}</td></tr>{% endfor %}</table>
+  {% else %}<p>There are no printable extras for this deck yet. The “Extend” idea on each card page needs no printing.</p>{% endif %}
 
 {% elif p.kind == "family_letter" %}{% set L = p.letter %}
   <div class="pagehead"><div><div class="kicker" style="color:#555">From our class · please photocopy</div><h1 style="color:#111">This week we learned {{ deck.parasha_en }}</h1></div>
     <div class="he" lang="he" style="color:#111">{{ deck.parasha_he }}</div></div>
-  <p>Dear families, this week we learned the very beginning of the Torah. Here is what to ask, sing and try at home.</p>
+  <p>Dear families, this week we learned {{ L.intro }}. Here is what to ask, sing and try at home.</p>
   <div class="box line"><h2>We learned</h2><ul>{% for t in L.learned %}<li>{{ t|safe }}</li>{% endfor %}</ul></div>
   <div class="two">
     <div class="box line"><h2>Our value</h2><b>{{ L.value.en }}</b> (<span class="he" lang="he">{{ L.value.he }}</span>): “{{ L.value.kid_phrase }}”.<br>Our gesture: <b>{{ L.value.gesture }}</b>. Ask your child to show you!</div>

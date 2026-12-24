@@ -15,7 +15,10 @@ how_to_use:
 
 # The family letter (p.18). The hard-question script is copied word for word from
 # pipeline/02b-sensitivity.yaml, so families say exactly what the teacher says.
+script_example: "**Day 1: light!** [Open hands wide]"   # shown on the cover
+
 family_letter:
+  intro: "the very beginning of the Torah"   # "Dear families, this week we learned ___."
   learned:
     - "Hashem made the world in six days: light, sky, land and plants, the sun and moon, fish and birds, animals and people. Every day Hashem said it was TOV, good!"
     - "On the seventh day Hashem rested and made Shabbat special."
